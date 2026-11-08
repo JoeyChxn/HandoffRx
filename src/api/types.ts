@@ -64,3 +64,33 @@ export interface OrganizationDetails {
   users: OrganizationStaffMember[]
   locations: OrganizationLocationDetails[]
 }
+
+/** One of a user's organizations, as seen by a platform admin (nothing filtered by status). */
+export interface UserOrganization {
+  organizationId: string
+  name?: string
+  organizationStatus?: string
+  membershipStatus?: string
+  role: 'ADMIN' | 'STAFF'
+  /** Locations the user is assigned to. */
+  locations: Location[]
+}
+
+export interface PlatformLocationDetails {
+  location: Location & {
+    organizationId: string
+    addressLine1?: string
+    addressLine2?: string
+    postalCode?: string
+    phone?: string
+  }
+  assignedUsers: {
+    userId: string
+    email?: string
+    givenName?: string
+    familyName?: string
+    role?: 'ADMIN' | 'STAFF'
+    /** Assignment status. */
+    status?: string
+  }[]
+}

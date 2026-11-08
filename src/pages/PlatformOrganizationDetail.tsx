@@ -149,7 +149,14 @@ export default function PlatformOrganizationDetail() {
                     )}
                     {details.locations.map((l) => (
                       <TableRow key={l.locationId}>
-                        <TableCell>{l.name}</TableCell>
+                        <TableCell>
+                          <Link
+                            className={styles.link}
+                            to={`/platform/organizations/${organizationId}/locations/${l.locationId}`}
+                          >
+                            {l.name ?? l.locationId}
+                          </Link>
+                        </TableCell>
                         <TableCell hideBelow="sm">
                           {[l.addressLine1, l.city, l.province, l.postalCode].filter(Boolean).join(', ') || '—'}
                         </TableCell>

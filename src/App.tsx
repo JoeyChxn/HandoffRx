@@ -6,6 +6,7 @@ import { WorkspaceProvider } from './workspace/WorkspaceProvider'
 import Dashboard from './pages/Dashboard'
 import Login from './pages/Login'
 import PlatformAdmin from './pages/PlatformAdmin'
+import PlatformLocationDetail from './pages/PlatformLocationDetail'
 import PlatformUserDetail from './pages/PlatformUserDetail'
 import PlatformOrganizationDetail from './pages/PlatformOrganizationDetail'
 import { FullScreenLoader } from './components/FullScreenLoader'
@@ -53,6 +54,10 @@ export default function App() {
           <Route
             path="/platform/organizations/:organizationId"
             element={<PlatformOrganizationDetail />}
+          />
+          <Route
+            path="/platform/organizations/:organizationId/locations/:locationId"
+            element={<PlatformLocationDetail />}
           />
           <Route path="/platform/users/:userId" element={<PlatformUserDetail />} />
         </Route>

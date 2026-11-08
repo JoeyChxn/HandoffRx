@@ -2,10 +2,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   createPlatformOrganization,
   getOrganizations,
+  getPlatformLocation,
   getPlatformOrganization,
   getPlatformOrganizationDetails,
   getPlatformOrganizations,
   getPlatformUser,
+  getPlatformUserOrganizations,
   getPlatformUsers,
   getProfile,
   updatePlatformOrganization,
@@ -76,6 +78,18 @@ export const usePlatformUser = (userId: string) =>
   useQuery({
     queryKey: [...queryKeys.platformUsers, userId],
     queryFn: () => getPlatformUser(userId),
+  })
+
+export const usePlatformUserOrganizations = (userId: string) =>
+  useQuery({
+    queryKey: [...queryKeys.platformUsers, userId, 'organizations'],
+    queryFn: () => getPlatformUserOrganizations(userId),
+  })
+
+export const usePlatformLocation = (organizationId: string, locationId: string) =>
+  useQuery({
+    queryKey: [...queryKeys.platformOrganizations, organizationId, 'locations', locationId],
+    queryFn: () => getPlatformLocation(organizationId, locationId),
   })
 
 export function useCreateOrganization() {

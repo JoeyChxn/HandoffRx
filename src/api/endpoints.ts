@@ -3,8 +3,10 @@ import type {
   CreateOrganizationInput,
   Organization,
   OrganizationDetails,
+  PlatformLocationDetails,
   PlatformOrganization,
   PlatformUser,
+  UserOrganization,
   UserProfile,
 } from './types'
 
@@ -45,3 +47,13 @@ export const getPlatformOrganizationDetails = (organizationId: string) =>
 
 export const getPlatformUser = (userId: string) =>
   apiGet<{ user: PlatformUser }>(`/platform/users/${userId}`).then((r) => r.user)
+
+export const getPlatformUserOrganizations = (userId: string) =>
+  apiGet<{ organizations: UserOrganization[] }>(`/platform/users/${userId}/organizations`).then(
+    (r) => r.organizations,
+  )
+
+export const getPlatformLocation = (organizationId: string, locationId: string) =>
+  apiGet<PlatformLocationDetails>(
+    `/platform/organizations/${organizationId}/locations/${locationId}`,
+  )
