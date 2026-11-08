@@ -31,6 +31,11 @@ export function signIn(email: string, password: string): Promise<SignInResult> {
   })
 }
 
+/** Abandons a pending temporary-password challenge (e.g. the user went back to log in). */
+export function cancelNewPasswordChallenge(): void {
+  challengeUser = null
+}
+
 /** Completes the invited-user challenge (admin-created accounts have temporary passwords). */
 export function completeNewPassword(newPassword: string): Promise<void> {
   const user = challengeUser

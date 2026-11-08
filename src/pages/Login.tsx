@@ -1,4 +1,5 @@
 import { useState, type SubmitEvent } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import { Logo } from '../components/Logo'
 import { Alert, Button, Stack, TextField, Typography } from '../design-system'
@@ -6,10 +7,9 @@ import styles from './Login.module.css'
 
 export default function Login() {
   const auth = useAuth()
+  const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [newPassword, setNewPassword] = useState('')
-  const [needsNewPassword, setNeedsNewPassword] = useState(false)
   const [error, setError] = useState<string>()
   const [busy, setBusy] = useState(false)
 
@@ -29,13 +29,8 @@ export default function Login() {
     e.preventDefault()
     return run(async () => {
       const result = await auth.signIn(email, password)
-      if (result.status === 'newPasswordRequired') setNeedsNewPassword(true)
+      if (result.status === 'newPasswordRequired') navigate('/set-password')
     })
-  }
-
-  const onNewPassword = (e: SubmitEvent) => {
-    e.preventDefault()
-    return run(() => auth.completeNewPassword(newPassword))
   }
 
   return (
@@ -43,36 +38,7 @@ export default function Login() {
       <Stack spacing={4} className={styles.card}>
         <Logo className={styles.logo} />
 
-        {needsNewPassword ? (
-          <>
-            <Stack spacing={2}>
-              <Typography variant="h1" align="center">
-                Set a new password
-              </Typography>
-              <Typography color="secondary" align="center">
-                Your account was created with a temporary password. Choose a new one to continue.
-              </Typography>
-            </Stack>
-            <Stack component="form" spacing={3} onSubmit={onNewPassword}>
-              <TextField
-                size="large"
-                type="password"
-                aria-label="New password"
-                placeholder="New password"
-                autoComplete="new-password"
-                autoFocus
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                required
-              />
-              {error && <Alert severity="error">{error}</Alert>}
-              <Button type="submit" variant="contained" color="primary" size="large" fullWidth loading={busy}>
-                Set password
-              </Button>
-            </Stack>
-          </>
-        ) : (
-          <>
+        <>
             <Typography variant="h1" align="center">
               Log in to Pharmacy Handoff
             </Typography>
@@ -103,8 +69,7 @@ export default function Login() {
                 Continue with email
               </Button>
             </Stack>
-          </>
-        )}
+        </>
       </Stack>
     </div>
   )

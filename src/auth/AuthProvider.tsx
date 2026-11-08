@@ -5,6 +5,7 @@ import { AuthContext, type AuthContextValue } from './context'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient()
+  const [passwordChallengePending, setPasswordChallengePending] = useState(false)
   const [status, setStatus] = useState<AuthContextValue['status']>('loading')
 
   useEffect(() => {
@@ -14,14 +15,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const value = useMemo<AuthContextValue>(
     () => ({
       status,
+      passwordChallengePending,
       async signIn(email, password) {
         const result = await cognito.signIn(email, password)
         if (result.status === 'signedIn') setStatus('signedIn')
+        else setPasswordChallengePending(true)
         return result
       },
       async completeNewPassword(newPassword) {
         await cognito.completeNewPassword(newPassword)
+        setPasswordChallengePending(false)
         setStatus('signedIn')
+      },
+      cancelNewPassword() {
+        cognito.cancelNewPasswordChallenge()
+        setPasswordChallengePending(false)
       },
       signOut() {
         cognito.signOut()
@@ -30,7 +38,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setStatus('signedOut')
       },
     }),
-    [status, queryClient],
+    [status, passwordChallengePending, queryClient],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
