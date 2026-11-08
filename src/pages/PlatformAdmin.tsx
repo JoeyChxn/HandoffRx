@@ -25,6 +25,7 @@ import {
   TextField,
   Typography,
 } from '../design-system'
+import { PlatformAlertsSection } from './PlatformAlertsSection'
 import styles from './PlatformAdmin.module.css'
 
 function StatusChip({ status }: { status?: string }) {
@@ -238,6 +239,8 @@ export default function PlatformAdmin() {
             </Table>
           </TableContainer>
         </Stack>
+
+        <PlatformAlertsSection />
       </Stack>
     </AppShell>
   )

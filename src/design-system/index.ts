@@ -14,6 +14,9 @@ export {
   type DescriptionListItem,
 } from './components/DescriptionList'
 export { EmptyState, type EmptyStateProps } from './components/EmptyState'
+export { Icon, type IconProps } from './components/Icon'
+export { IconButton, type IconButtonProps } from './components/IconButton'
+export { icons, type IconName } from './icons'
 export { Paper, type PaperProps } from './components/Paper'
 export { Select, type SelectOption, type SelectProps } from './components/Select'
 export { Stack, type StackProps } from './components/Stack'

@@ -1,0 +1,39 @@
+/* Functional layout only; visual design is left to the design pass. */
+.page {
+  max-width: 960px;
+}
+
+.inviteForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.inviteRow {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-2);
+}
+
+.locations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  padding: 0;
+  border: none;
+  list-style: none;
+}
+
+.location {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: pointer;
+}
+
+@media (max-width: 720px) {
+  .inviteRow {
+    grid-template-columns: 1fr;
+  }
+}

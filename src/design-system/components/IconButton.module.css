@@ -1,0 +1,110 @@
+.root {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition:
+    background var(--speed) var(--ease),
+    color var(--speed) var(--ease);
+}
+
+.root:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.root:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.small {
+  width: var(--control-sm);
+  height: var(--control-sm);
+}
+
+.medium {
+  width: var(--control-md);
+  height: var(--control-md);
+}
+
+/* Toggle on (aria-pressed), e.g. an active filter. */
+.root[aria-pressed='true'] {
+  background: var(--bg-active);
+  color: var(--text);
+}
+
+.primary[aria-pressed='true'] {
+  background: var(--info-bg);
+  color: var(--accent);
+}
+
+.danger:hover:not(:disabled) {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+/* ---------- Tooltip (the label), on hover or keyboard focus ---------- */
+
+.root::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  z-index: 10;
+  padding: 3px 8px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-panel);
+  box-shadow: var(--shadow-md);
+  color: var(--text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -2px);
+  transition:
+    opacity var(--speed) var(--ease),
+    transform var(--speed) var(--ease);
+}
+
+.end::after {
+  left: auto;
+  right: 0;
+  transform: translateY(-2px);
+}
+
+.start::after {
+  left: 0;
+  transform: translateY(-2px);
+}
+
+@media (hover: hover) {
+  .root:hover:not(:disabled)::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    transition-delay: 400ms;
+  }
+
+  .end:hover:not(:disabled)::after,
+  .start:hover:not(:disabled)::after {
+    transform: translateY(0);
+  }
+}
+
+.root:focus-visible::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.end:focus-visible::after,
+.start:focus-visible::after {
+  transform: translateY(0);
+}

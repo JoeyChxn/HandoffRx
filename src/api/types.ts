@@ -94,3 +94,92 @@ export interface PlatformLocationDetails {
     status?: string
   }[]
 }
+
+export interface Notification {
+  id: string
+  kind: 'handoff' | 'alert' | 'mention' | 'system'
+  /** Alerts only. */
+  severity?: 'warning' | 'danger'
+  title: string
+  body: string
+  /** Who triggered it, if a person did. */
+  actor?: string
+  location?: string
+  /** ISO timestamp. */
+  createdAt: string
+  read: boolean
+}
+
+// ---------- Alerts (platform broadcasts) ----------
+
+export type AlertSeverity = 'info' | 'warning' | 'danger'
+
+/** A platform alert as a staff user sees it. */
+export interface Alert {
+  alertId: string
+  title: string
+  body: string
+  severity: AlertSeverity
+  createdAt: string
+  read: boolean
+}
+
+/** A platform alert as the platform admin sees what was sent. */
+export interface SentAlert {
+  alertId: string
+  title: string
+  body: string
+  severity: AlertSeverity
+  createdAt: string
+}
+
+export interface SendAlertInput {
+  title: string
+  body: string
+  severity: AlertSeverity
+}
+
+// ---------- Staff conversations ----------
+
+export interface Participant {
+  userId: string
+  email?: string
+  givenName?: string
+  familyName?: string
+}
+
+export interface Colleague extends Participant {
+  role: 'ADMIN' | 'STAFF'
+}
+
+export interface Conversation {
+  conversationId: string
+  organizationId: string
+  type: 'DIRECT' | 'GROUP'
+  /** Groups only. */
+  title?: string
+  participants: Participant[]
+  lastMessage: { preview: string; senderId: string; createdAt: string }
+  unread: boolean
+}
+
+export interface Message {
+  messageId: string
+  senderId: string
+  body: string
+  createdAt: string
+}
+
+export interface CreateConversationInput {
+  organizationId: string
+  /** Other participants; one makes a direct conversation, several a group. */
+  memberIds: string[]
+  title?: string
+  message: string
+}
+
+export interface InviteStaffInput {
+  email: string
+  /** Locations to assign the new staff member to (at least one). */
+  locationIds: string[]
+}

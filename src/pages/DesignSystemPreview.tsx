@@ -7,6 +7,10 @@ import {
   CircularProgress,
   DescriptionList,
   EmptyState,
+  Icon,
+  IconButton,
+  icons,
+  type IconName,
   Paper,
   Select,
   Stack,
@@ -97,6 +101,27 @@ export default function DesignSystemPreview() {
               aria-label="Standard select"
               options={[{ value: 'a', label: 'Select (standard) — sidebar switcher' }]}
             />
+          </Stack>
+        </Section>
+
+        <Section title="Icon & IconButton">
+          <Stack spacing={4}>
+            <Stack direction="row" spacing={4} wrap>
+              {(Object.keys(icons) as IconName[]).map((name) => (
+                <Stack key={name} spacing={1} alignItems="center" style={{ width: 72 }}>
+                  <Icon name={name} size={20} />
+                  <Typography variant="caption" color="muted">{name}</Typography>
+                </Stack>
+              ))}
+            </Stack>
+            <Stack direction="row" spacing={2} alignItems="center">
+              <IconButton icon="compose" label="New message" />
+              <IconButton icon="filter" label="Filter (pressed)" color="primary" pressed />
+              <IconButton icon="markAllRead" label="Disabled" disabled />
+              <IconButton icon="markAllRead" label="Loading" loading />
+              <IconButton icon="close" label="Danger hover" color="danger" />
+              <IconButton icon="inbox" label="Medium" size="medium" />
+            </Stack>
           </Stack>
         </Section>
 

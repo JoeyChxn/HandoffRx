@@ -5,5 +5,20 @@
   border-top-color: currentColor;
   border-radius: 50%;
   color: var(--text-secondary);
-  animation: ds-spin 700ms linear infinite;
+  animation: spin 700ms linear infinite;
+}
+
+/* Keyframes must live in the same CSS module as the animation that uses them:
+   CSS modules rename both together. A global @keyframes would not match. */
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Slow it down rather than stop it, so loading is still visible. */
+@media (prefers-reduced-motion: reduce) {
+  .root {
+    animation-duration: 1.6s;
+  }
 }

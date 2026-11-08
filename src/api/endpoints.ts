@@ -1,5 +1,13 @@
 import { apiGet, apiRequest } from './client'
 import type {
+  Alert,
+  Colleague,
+  InviteStaffInput,
+  Conversation,
+  CreateConversationInput,
+  Message,
+  SendAlertInput,
+  SentAlert,
   CreateOrganizationInput,
   Organization,
   OrganizationDetails,
@@ -57,3 +65,56 @@ export const getPlatformLocation = (organizationId: string, locationId: string) 
   apiGet<PlatformLocationDetails>(
     `/platform/organizations/${organizationId}/locations/${locationId}`,
   )
+
+// ---------- Alerts ----------
+
+export const getAlerts = () => apiGet<{ alerts: Alert[] }>('/staff/me/alerts').then((r) => r.alerts)
+
+export const setAlertRead = (alertId: string, read: boolean) =>
+  apiRequest(`/staff/me/alerts/${alertId}/read`, { method: read ? 'POST' : 'DELETE' })
+
+export const markAllAlertsRead = () => apiRequest('/staff/me/alerts/read-all', { method: 'POST' })
+
+export const getSentAlerts = () =>
+  apiGet<{ alerts: SentAlert[] }>('/platform/alerts').then((r) => r.alerts)
+
+export const sendAlert = (input: SendAlertInput) =>
+  apiRequest('/platform/alerts', { method: 'POST', body: input })
+
+// ---------- Conversations ----------
+
+export const getConversations = () =>
+  apiGet<{ conversations: Conversation[] }>('/staff/me/conversations').then((r) => r.conversations)
+
+export const getColleagues = (organizationId: string) =>
+  apiGet<{ colleagues: Colleague[] }>(`/organizations/${organizationId}/colleagues`).then(
+    (r) => r.colleagues,
+  )
+
+export const createConversation = (input: CreateConversationInput) =>
+  apiRequest<{ conversation: { conversationId: string } }>('/staff/me/conversations', {
+    method: 'POST',
+    body: input,
+  })
+
+export const getMessages = (conversationId: string) =>
+  apiGet<{ messages: Message[] }>(`/staff/me/conversations/${conversationId}/messages`).then(
+    (r) => r.messages,
+  )
+
+export const sendMessage = (conversationId: string, body: string) =>
+  apiRequest(`/staff/me/conversations/${conversationId}/messages`, {
+    method: 'POST',
+    body: { body },
+  })
+
+export const markConversationRead = (conversationId: string) =>
+  apiRequest(`/staff/me/conversations/${conversationId}/read`, { method: 'POST' })
+
+// ---------- Organization admin (caller must be an ADMIN of the organization) ----------
+
+export const getOrganizationDetails = (organizationId: string) =>
+  apiGet<OrganizationDetails>(`/organizations/${organizationId}/details`)
+
+export const inviteOrganizationStaff = (organizationId: string, input: InviteStaffInput) =>
+  apiRequest(`/organizations/${organizationId}/staff`, { method: 'POST', body: input })

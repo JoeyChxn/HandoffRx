@@ -1,6 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
+  createConversation,
   createPlatformOrganization,
+  getAlerts,
+  getColleagues,
+  getConversations,
+  getMessages,
+  getOrganizationDetails,
   getOrganizations,
   getPlatformLocation,
   getPlatformOrganization,
@@ -10,10 +16,23 @@ import {
   getPlatformUserOrganizations,
   getPlatformUsers,
   getProfile,
+  getSentAlerts,
+  inviteOrganizationStaff,
+  markAllAlertsRead,
+  markConversationRead,
+  sendAlert,
+  sendMessage,
+  setAlertRead,
   updatePlatformOrganization,
   updatePlatformUser,
 } from './endpoints'
-import type { CreateOrganizationInput } from './types'
+import type {
+  Alert,
+  CreateOrganizationInput,
+  InviteStaffInput,
+  Notification,
+  SendAlertInput,
+} from './types'
 
 /**
  * Query keys in one place, so invalidation can't drift from the queries.
@@ -25,6 +44,12 @@ export const queryKeys = {
   platform: ['platform'] as const,
   platformOrganizations: ['platform', 'organizations'] as const,
   platformUsers: ['platform', 'users'] as const,
+  alerts: ['me', 'alerts'] as const,
+  conversations: ['me', 'conversations'] as const,
+  conversationMessages: (conversationId: string) =>
+    ['me', 'conversations', conversationId, 'messages'] as const,
+  colleagues: (organizationId: string) => ['organizations', organizationId, 'colleagues'] as const,
+  platformAlerts: ['platform', 'alerts'] as const,
 }
 
 // ---------- Signed-in user ----------
@@ -138,6 +163,165 @@ export function useUpdateUser() {
       Promise.all([
         queryClient.invalidateQueries({ queryKey: queryKeys.platformUsers }),
         queryClient.invalidateQueries({ queryKey: queryKeys.profile }),
+      ]),
+  })
+}
+
+// ---------- Inbox (platform alerts) ----------
+
+const alertToNotification = (a: Alert): Notification => ({
+  id: a.alertId,
+  kind: 'alert',
+  severity: a.severity === 'info' ? undefined : a.severity,
+  title: a.title,
+  body: a.body,
+  createdAt: a.createdAt,
+  read: a.read,
+})
+
+export const useNotifications = () =>
+  useQuery({
+    queryKey: queryKeys.alerts,
+    queryFn: getAlerts,
+    select: (alerts) => alerts.map(alertToNotification),
+    // Poll so new alerts show up without a reload.
+    refetchInterval: 30_000,
+  })
+
+/** Optimistic: the list updates instantly, and rolls back if the request fails. */
+function useOptimisticAlerts<V>(
+  mutationFn: (vars: V) => Promise<unknown>,
+  apply: (list: Alert[], vars: V) => Alert[],
+) {
+  const queryClient = useQueryClient()
+  const key = queryKeys.alerts
+  return useMutation({
+    mutationFn,
+    onMutate: async (vars: V) => {
+      await queryClient.cancelQueries({ queryKey: key })
+      const previous = queryClient.getQueryData<Alert[]>(key)
+      if (previous) queryClient.setQueryData(key, apply(previous, vars))
+      return { previous }
+    },
+    onError: (_error, _vars, context) => {
+      if (context?.previous) queryClient.setQueryData(key, context.previous)
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: key }),
+  })
+}
+
+export const useSetNotificationRead = () =>
+  useOptimisticAlerts(
+    ({ id, read }: { id: string; read: boolean }) => setAlertRead(id, read),
+    (list, { id, read }) => list.map((a) => (a.alertId === id ? { ...a, read } : a)),
+  )
+
+export const useMarkAllNotificationsRead = () =>
+  useOptimisticAlerts<void>(
+    () => markAllAlertsRead(),
+    (list) => list.map((a) => ({ ...a, read: true })),
+  )
+
+// ---------- Messages (staff conversations, polled) ----------
+
+export const useConversations = () =>
+  useQuery({
+    queryKey: queryKeys.conversations,
+    queryFn: getConversations,
+    refetchInterval: 15_000,
+  })
+
+/** Unread platform alerts plus unread conversations: the inbox badge. */
+export const useUnreadCount = () => {
+  const { data: alerts } = useNotifications()
+  const { data: conversations } = useConversations()
+  return (
+    (alerts?.filter((n) => !n.read).length ?? 0) +
+    (conversations?.filter((c) => c.unread).length ?? 0)
+  )
+}
+
+/** Other active members of an organization, to pick conversation participants from. */
+export const useColleagues = (organizationId: string | undefined) =>
+  useQuery({
+    queryKey: queryKeys.colleagues(organizationId ?? ''),
+    queryFn: () => getColleagues(organizationId!),
+    enabled: !!organizationId,
+  })
+
+export const useConversationMessages = (conversationId: string | null) =>
+  useQuery({
+    queryKey: queryKeys.conversationMessages(conversationId ?? ''),
+    queryFn: () => getMessages(conversationId!),
+    enabled: !!conversationId,
+    refetchInterval: 5_000,
+  })
+
+export function useCreateConversation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: createConversation,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.conversations }),
+  })
+}
+
+export function useSendMessage(conversationId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (body: string) => sendMessage(conversationId, body),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.conversationMessages(conversationId) }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.conversations, exact: true }),
+      ]),
+  })
+}
+
+export function useMarkConversationRead() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: markConversationRead,
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: queryKeys.conversations, exact: true }),
+  })
+}
+
+// ---------- Platform alerts (admin) ----------
+
+export const useSentAlerts = () =>
+  useQuery({ queryKey: queryKeys.platformAlerts, queryFn: getSentAlerts })
+
+export function useSendAlert() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (input: SendAlertInput) => sendAlert(input),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.platformAlerts }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.alerts }),
+      ]),
+  })
+}
+
+// ---------- Organization admin ----------
+
+/** Staff and locations of an organization, for its admins. */
+export const useOrganizationDetails = (organizationId: string | undefined) =>
+  useQuery({
+    queryKey: ['organizations', organizationId ?? '', 'details'],
+    queryFn: () => getOrganizationDetails(organizationId!),
+    enabled: !!organizationId,
+  })
+
+export function useInviteStaff(organizationId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (input: InviteStaffInput) => inviteOrganizationStaff(organizationId, input),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['organizations', organizationId] }),
+        // The platform admin lists may include this new user.
+        queryClient.invalidateQueries({ queryKey: queryKeys.platform }),
       ]),
   })
 }
