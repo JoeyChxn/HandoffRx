@@ -8,4 +8,8 @@ export default defineConfig({
     react(),
     babel({ presets: [reactCompilerPreset()] })
   ],
+  // amazon-cognito-identity-js expects the Node `global`.
+  define: { global: 'globalThis' },
+  // The API's CORS allowlist only includes http://localhost:3000.
+  server: { port: 3000, strictPort: true },
 })
