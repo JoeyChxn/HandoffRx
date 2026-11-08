@@ -13,6 +13,7 @@ export {
   DescriptionList,
   type DescriptionListItem,
 } from './components/DescriptionList'
+export { Dialog, type DialogProps } from './components/Dialog'
 export { EmptyState, type EmptyStateProps } from './components/EmptyState'
 export { Icon, type IconProps } from './components/Icon'
 export { IconButton, type IconButtonProps } from './components/IconButton'
@@ -30,5 +31,7 @@ export {
   TableRow,
   type TableCellProps,
 } from './components/Table'
+export { Slider, type SliderProps } from './components/Slider'
+export { Switch, type SwitchProps } from './components/Switch'
 export { TextField, type TextFieldProps } from './components/TextField'
 export { Typography, type TypographyProps, type TypographyVariant } from './components/Typography'

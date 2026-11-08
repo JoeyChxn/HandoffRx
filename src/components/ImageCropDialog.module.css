@@ -1,0 +1,43 @@
+.stage {
+  position: relative;
+  height: 300px;
+  margin: 0 calc(-1 * var(--space-5));
+  background: #111;
+  /* react-easy-crop positions everything inside this box. */
+  overflow: hidden;
+}
+
+.zoom {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  color: var(--text-muted);
+}
+
+.hint {
+  margin-top: var(--space-2);
+}
+
+.error {
+  margin-top: var(--space-3);
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+/* Restyle react-easy-crop's crop guide to match the design system. */
+.cropArea {
+  border: 2px solid #ffffffd9 !important;
+  color: #00000099 !important;
+}
+
+@media (max-width: 480px) {
+  .stage {
+    height: 260px;
+  }
+}

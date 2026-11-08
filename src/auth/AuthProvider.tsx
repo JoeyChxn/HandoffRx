@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import * as cognito from './cognito'
+import { DEFAULT_LOCATION_APPLIED_KEY } from '../workspace/defaultLocation'
 import { AuthContext, type AuthContextValue } from './context'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -33,6 +34,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
       signOut() {
         cognito.signOut()
+        try {
+          sessionStorage.removeItem(DEFAULT_LOCATION_APPLIED_KEY)
+        } catch {
+          // Nothing to clear.
+        }
         // Drop every cached response so the next user never sees this user's data.
         queryClient.clear()
         setStatus('signedOut')

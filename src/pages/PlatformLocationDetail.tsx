@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import { usePlatformLocation } from '../api/queries'
 import { AppShell } from '../components/AppShell'
+import { PersonLabel } from '../components/PersonLabel'
 import {
   Alert,
   Chip,
@@ -93,7 +94,9 @@ export default function PlatformLocationDetail() {
                       <TableRow key={u.userId}>
                         <TableCell>
                           <Link className={styles.link} to={`/platform/users/${u.userId}`}>
-                            {u.email ?? u.userId}
+                            <PersonLabel name={u.email ?? u.userId} src={u.avatarUrl}>
+                              {u.email ?? u.userId}
+                            </PersonLabel>
                           </Link>
                         </TableCell>
                         <TableCell hideBelow="sm">

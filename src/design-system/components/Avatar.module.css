@@ -8,4 +8,21 @@
   font-weight: var(--weight-semibold);
   text-transform: uppercase;
   line-height: 1;
+  /* Clip the picture to the circle. */
+  position: relative;
+  overflow: hidden;
+}
+
+/* No coloured ring behind a photo's anti-aliased edge. */
+.hasImage {
+  background: var(--bg-active);
+}
+
+/* Fill the circle exactly and crop to it, whatever the photo's shape. */
+.image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }

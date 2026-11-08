@@ -13,6 +13,8 @@ import PlatformLocationDetail from './pages/PlatformLocationDetail'
 import PlatformUserDetail from './pages/PlatformUserDetail'
 import PlatformOrganizationDetail from './pages/PlatformOrganizationDetail'
 import { FullScreenLoader } from './components/FullScreenLoader'
+import AccountSettings from './pages/settings/AccountSettings'
+import OrganizationSettings from './pages/settings/OrganizationSettings'
 
 // Dev-only component catalogue; tree-shaken out of production builds.
 const DesignSystemPreview = import.meta.env.DEV
@@ -61,8 +63,11 @@ export default function App() {
       <Route element={<RequireAuth />}>
         <Route path="/" element={<Dashboard />} />
         <Route path="/inbox" element={<Inbox />} />
+        <Route path="/settings" element={<Navigate to="/settings/account" replace />} />
+        <Route path="/settings/account" element={<AccountSettings />} />
         <Route element={<RequireOrganizationAdmin />}>
           <Route path="/organization" element={<OrganizationAdmin />} />
+          <Route path="/settings/organization" element={<OrganizationSettings />} />
         </Route>
         <Route element={<RequirePlatformAdmin />}>
           <Route path="/platform" element={<PlatformAdmin />} />

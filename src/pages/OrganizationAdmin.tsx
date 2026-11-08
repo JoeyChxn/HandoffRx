@@ -1,6 +1,7 @@
 import { useState, type SubmitEvent } from 'react'
 import { useInviteStaff, useOrganizationDetails } from '../api/queries'
 import { AppShell } from '../components/AppShell'
+import { PersonLabel } from '../components/PersonLabel'
 import {
   Alert,
   Button,
@@ -165,9 +166,11 @@ export default function OrganizationAdmin() {
                     {staff.map((u) => (
                       <TableRow key={u.userId}>
                         <TableCell>
-                          <Typography weight="medium" component="span">
-                            {u.email}
-                          </Typography>
+                          <PersonLabel name={u.email ?? ''} src={u.avatarUrl}>
+                            <Typography weight="medium" component="span">
+                              {u.email}
+                            </Typography>
+                          </PersonLabel>
                         </TableCell>
                         <TableCell hideBelow="sm">
                           {[u.givenName, u.familyName].filter(Boolean).join(' ') || '—'}

@@ -1,0 +1,37 @@
+.root {
+  position: relative;
+  flex: none;
+  width: 30px;
+  height: 18px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-full);
+  background: var(--border-strong);
+  cursor: pointer;
+  transition: background var(--speed) var(--ease);
+}
+
+.root[aria-checked='true'] {
+  background: var(--accent);
+}
+
+.root:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px #00000033;
+  transition: transform var(--speed) var(--ease);
+}
+
+.root[aria-checked='true'] .thumb {
+  transform: translateX(12px);
+}

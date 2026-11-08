@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
-import { NavLink } from 'react-router-dom'
+import { NavLink, useNavigate } from 'react-router-dom'
 import { useUnreadCount } from '../api/queries'
 import { useAuth } from '../auth/useAuth'
-import { Avatar, Button, Icon, Select, Typography } from '../design-system'
+import { Avatar, Button, Icon, IconButton, Select, Typography } from '../design-system'
 import { useWorkspace } from '../workspace/useWorkspace'
 import styles from './AppShell.module.css'
 
@@ -21,6 +21,7 @@ export function AppShell({
   children: ReactNode
 }) {
   const { signOut } = useAuth()
+  const navigate = useNavigate()
   const ws = useWorkspace()
   const unread = useUnreadCount()
 
@@ -99,10 +100,11 @@ export function AppShell({
         )}
 
         <div className={styles.footer}>
-          <Avatar name={displayName} />
+          <Avatar name={displayName} src={ws.profile?.avatarUrl} />
           <Typography color="secondary" noWrap title={displayName} className={styles.user}>
             {displayName}
           </Typography>
+          <IconButton icon="settings" label="Settings" onClick={() => navigate('/settings')} />
           <Button variant="text" onClick={signOut}>
             Log out
           </Button>

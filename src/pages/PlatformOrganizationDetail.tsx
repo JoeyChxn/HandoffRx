@@ -5,6 +5,7 @@ import {
   useUpdateOrganization,
 } from '../api/queries'
 import { AppShell } from '../components/AppShell'
+import { PersonLabel } from '../components/PersonLabel'
 import {
   Alert,
   Button,
@@ -108,7 +109,11 @@ export default function PlatformOrganizationDetail() {
                     {details.users.length === 0 && <TableEmpty colSpan={5}>No staff yet</TableEmpty>}
                     {details.users.map((u) => (
                       <TableRow key={u.userId}>
-                        <TableCell>{u.email}</TableCell>
+                        <TableCell>
+                          <PersonLabel name={u.email ?? ''} src={u.avatarUrl}>
+                            {u.email}
+                          </PersonLabel>
+                        </TableCell>
                         <TableCell hideBelow="sm">
                           {[u.givenName, u.familyName].filter(Boolean).join(' ') || '—'}
                         </TableCell>

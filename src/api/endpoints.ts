@@ -15,6 +15,7 @@ import type {
   PlatformOrganization,
   PlatformUser,
   UserOrganization,
+  UpdateMyProfileInput,
   UserProfile,
 } from './types'
 
@@ -118,3 +119,32 @@ export const getOrganizationDetails = (organizationId: string) =>
 
 export const inviteOrganizationStaff = (organizationId: string, input: InviteStaffInput) =>
   apiRequest(`/organizations/${organizationId}/staff`, { method: 'POST', body: input })
+
+// ---------- Own profile ----------
+
+export const updateMyProfile = (changes: UpdateMyProfileInput) =>
+  apiRequest<UserProfile>('/staff/me', { method: 'PATCH', body: changes })
+
+export const AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp']
+export const AVATAR_MAX_BYTES = 5 * 1024 * 1024
+
+/**
+ * Uploads a picture straight to S3 using a presigned POST, then saves it on the
+ * profile. Returns the updated profile (with a fresh signed avatarUrl).
+ */
+export async function uploadMyAvatar(file: File): Promise<UserProfile> {
+  const { url, fields, key } = await apiRequest<{
+    url: string
+    fields: Record<string, string>
+    key: string
+  }>('/staff/me/avatar', { method: 'POST', body: { contentType: file.type } })
+
+  // The file must be the last form field.
+  const form = new FormData()
+  for (const [name, value] of Object.entries(fields)) form.append(name, value)
+  form.append('file', file)
+  const upload = await fetch(url, { method: 'POST', body: form })
+  if (!upload.ok) throw new Error('Could not upload the picture. Try a smaller image.')
+
+  return updateMyProfile({ avatarKey: key })
+}

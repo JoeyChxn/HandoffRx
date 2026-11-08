@@ -16,6 +16,8 @@ import {
   Typography,
 } from '../design-system'
 import { useWorkspace } from '../workspace/useWorkspace'
+import { useFormatTime } from '../workspace/useTimeFormat'
+import { PersonLabel } from './PersonLabel'
 import { personName } from './conversationLabels'
 import styles from './Conversation.module.css'
 
@@ -28,9 +30,10 @@ export function ConversationThread({ conversation, myId }: { conversation: Conve
   const { mutate: markRead } = useMarkConversationRead()
   const [draft, setDraft] = useState('')
   const endRef = useRef<HTMLDivElement>(null)
+  const formatTime = useFormatTime()
 
   const messages = messagesQuery.data ?? []
-  const names = new Map(conversation.participants.map((p) => [p.userId, personName(p)]))
+  const people = new Map(conversation.participants.map((p) => [p.userId, p]))
 
   // Opening (or receiving into) a conversation marks it read.
   useEffect(() => {
@@ -68,8 +71,17 @@ export function ConversationThread({ conversation, myId }: { conversation: Conve
               <div key={m.messageId} className={cx(styles.message, mine && styles.mine)}>
                 <p className={styles.bubble}>{m.body}</p>
                 <span className={styles.meta}>
-                  {!mine && `${names.get(m.senderId) ?? 'Former member'} · `}
-                  {new Date(m.createdAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}
+                  {!mine &&
+                    (() => {
+                      const sender = people.get(m.senderId)
+                      const name = sender ? personName(sender) : 'Former member'
+                      return (
+                        <PersonLabel name={name} src={sender?.avatarUrl} size={16}>
+                          {name} ·
+                        </PersonLabel>
+                      )
+                    })()}{' '}
+                  {formatTime(m.createdAt)}
                 </span>
               </div>
             )
@@ -160,7 +172,9 @@ export function NewConversation({ onCreated }: { onCreated: (conversationId: str
                   checked={selected.has(c.userId)}
                   onChange={() => toggle(c.userId)}
                 />
-                <span>{personName(c)}</span>
+                <PersonLabel name={personName(c)} src={c.avatarUrl}>
+                  {personName(c)}
+                </PersonLabel>
                 {c.email && c.email !== personName(c) && (
                   <Typography color="muted" component="span">
                     {c.email}

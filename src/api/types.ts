@@ -4,6 +4,27 @@ export interface UserProfile {
   givenName?: string
   familyName?: string
   status?: string
+  /** Short-lived signed URL of the profile picture, if one is set. */
+  avatarUrl?: string
+  defaultLocationId?: string
+  timeFormat?: '12h' | '24h'
+  emailUrgentAlerts?: boolean
+  emailNewMessages?: boolean
+  dailyHandoffDigest?: boolean
+}
+
+/** Fields a user can change on their own profile (PATCH /staff/me). */
+export interface UpdateMyProfileInput {
+  givenName?: string
+  familyName?: string
+  /** null clears it ("last used"). */
+  defaultLocationId?: string | null
+  timeFormat?: '12h' | '24h'
+  emailUrgentAlerts?: boolean
+  emailNewMessages?: boolean
+  dailyHandoffDigest?: boolean
+  /** Key returned by the avatar upload endpoint; null removes the picture. */
+  avatarKey?: string | null
 }
 
 export interface Location {
@@ -44,6 +65,8 @@ export interface OrganizationStaffMember {
   email?: string
   givenName?: string
   familyName?: string
+  /** Short-lived signed URL of their profile picture, if set. */
+  avatarUrl?: string
   role: 'ADMIN' | 'STAFF'
   /** Membership status. */
   status?: string
@@ -55,7 +78,13 @@ export interface OrganizationLocationDetails extends Location {
   addressLine2?: string
   postalCode?: string
   phone?: string
-  assignedUsers: { userId: string; email?: string; role: 'ADMIN' | 'STAFF'; status?: string }[]
+  assignedUsers: {
+    userId: string
+    email?: string
+    avatarUrl?: string
+    role: 'ADMIN' | 'STAFF'
+    status?: string
+  }[]
 }
 
 /** Response of GET /organizations/{id}/details (caller must be a member). */
@@ -89,6 +118,7 @@ export interface PlatformLocationDetails {
     email?: string
     givenName?: string
     familyName?: string
+    avatarUrl?: string
     role?: 'ADMIN' | 'STAFF'
     /** Assignment status. */
     status?: string
@@ -146,6 +176,8 @@ export interface Participant {
   email?: string
   givenName?: string
   familyName?: string
+  /** Short-lived signed URL of their profile picture, if set. */
+  avatarUrl?: string
 }
 
 export interface Colleague extends Participant {
@@ -182,4 +214,33 @@ export interface InviteStaffInput {
   email: string
   /** Locations to assign the new staff member to (at least one). */
   locationIds: string[]
+}
+
+export interface OrganizationSettings {
+  organizationId: string
+  name: string
+  /** Data URL or https URL; undefined shows initials. */
+  logoUrl?: string
+  contactEmail: string
+  phone: string
+  /** IANA time zone, e.g. America/Toronto. */
+  timeZone: string
+  /** Read-only: chosen when the organization is created. */
+  dataRegion: string
+  requirePharmacistSignOff: boolean
+  escalateUnacknowledgedAlerts: boolean
+  /** Minutes before shift end to remind staff to write a handoff. 0 = off. */
+  handoffReminderMinutes: number
+}
+
+export interface MySettings {
+  givenName: string
+  familyName: string
+  /** Read-only here: it's the sign-in identity. */
+  email: string
+  defaultLocationId?: string
+  timeFormat: '12h' | '24h'
+  emailUrgentAlerts: boolean
+  emailNewMessages: boolean
+  dailyHandoffDigest: boolean
 }

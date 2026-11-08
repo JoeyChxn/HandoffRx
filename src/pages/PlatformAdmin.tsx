@@ -8,6 +8,7 @@ import {
   useUpdateUser,
 } from '../api/queries'
 import { AppShell } from '../components/AppShell'
+import { PersonLabel } from '../components/PersonLabel'
 import {
   Alert,
   Button,
@@ -201,9 +202,11 @@ export default function PlatformAdmin() {
                     <TableRow key={u.userId}>
                       <TableCell title={u.email}>
                         <Link className={styles.orgLink} to={`/platform/users/${u.userId}`}>
-                          <Typography weight="medium" component="span">
-                            {u.email}
-                          </Typography>
+                          <PersonLabel name={u.email ?? ''} src={u.avatarUrl}>
+                            <Typography weight="medium" component="span">
+                              {u.email}
+                            </Typography>
+                          </PersonLabel>
                         </Link>
                       </TableCell>
                       <TableCell hideBelow="sm">

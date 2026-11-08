@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react'
 import { useIsPlatformAdmin, useMyOrganizations, useProfile } from '../api/queries'
 import { WorkspaceContext, type WorkspaceContextValue } from './context'
+import { DEFAULT_LOCATION_APPLIED_KEY } from './defaultLocation'
 
 const STORAGE_KEY = 'workspace-selection'
 
@@ -39,6 +40,33 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
   const profile = profileQuery.data
   const organizations = useMemo(() => orgsQuery.data ?? [], [orgsQuery.data])
+
+  // Once per sign-in, switch to the user's default location (if they set one and
+  // still have access to it). "Last used" users have none, so nothing changes.
+  const [defaultApplied, setDefaultApplied] = useState(() => {
+    try {
+      return sessionStorage.getItem(DEFAULT_LOCATION_APPLIED_KEY) === '1'
+    } catch {
+      return false
+    }
+  })
+  if (!defaultApplied && profile && orgsQuery.isSuccess) {
+    setDefaultApplied(true)
+    try {
+      sessionStorage.setItem(DEFAULT_LOCATION_APPLIED_KEY, '1')
+    } catch {
+      // Worst case it is applied again after a reload.
+    }
+    const organization = organizations.find((o) =>
+      o.locations.some((l) => l.locationId === profile.defaultLocationId),
+    )
+    if (organization && profile.defaultLocationId) {
+      persist({
+        organizationId: organization.organizationId,
+        locationId: profile.defaultLocationId,
+      })
+    }
+  }
   const failed = profileQuery.error ?? orgsQuery.error
   const retrying = profileQuery.isFetching || orgsQuery.isFetching
   const status: WorkspaceContextValue['status'] = failed

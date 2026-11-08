@@ -12,6 +12,7 @@ import { AppShell } from '../components/AppShell'
 import { ConversationThread, NewConversation } from '../components/Conversation'
 import { conversationLabel } from '../components/conversationLabels'
 import { useWorkspace } from '../workspace/useWorkspace'
+import { useFormatDateTime } from '../workspace/useTimeFormat'
 import {
   Alert,
   Avatar,
@@ -75,6 +76,7 @@ interface InboxItem {
 export default function Inbox() {
   const ws = useWorkspace()
   const myId = ws.profile?.userId
+  const formatDateTime = useFormatDateTime()
   const [params, setParams] = useSearchParams()
   const showAll = params.get('filter') !== 'unread'
   const alertId = params.get('n')
@@ -114,7 +116,17 @@ export default function Inbox() {
         preview: c.lastMessage.preview,
         createdAt: c.lastMessage.createdAt,
         unread: c.unread,
-        icon: <Avatar name={conversationLabel(c, myId)} />,
+        icon: (
+          <Avatar
+            name={conversationLabel(c, myId)}
+            // Direct chats show the other person's picture; groups show initials.
+            src={
+              c.type === 'DIRECT'
+                ? c.participants.find((p) => p.userId !== myId)?.avatarUrl
+                : undefined
+            }
+          />
+        ),
       }),
     ),
   ].sort((a, b) => b.createdAt.localeCompare(a.createdAt))
@@ -342,7 +354,7 @@ export default function Inbox() {
                     {selectedAlert.title}
                   </Typography>
                   <Typography color="muted">
-                    {[selectedAlert.actor, new Date(selectedAlert.createdAt).toLocaleString()]
+                    {[selectedAlert.actor, formatDateTime(selectedAlert.createdAt)]
                       .filter(Boolean)
                       .join(' · ')}
                   </Typography>

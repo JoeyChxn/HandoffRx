@@ -26,6 +26,12 @@ import {
 
 /** Dev-only catalogue of every design-system component. Route: /design-system */
 
+/** A non-square test image, so Avatar cropping can be checked without a real photo. */
+function samplePhoto(width: number, height: number) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><defs><linearGradient id="g" x2="0" y2="1"><stop offset="0" stop-color="#f2c94c"/><stop offset="1" stop-color="#4cb782"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/><circle cx="50%" cy="38%" r="${Math.min(width, height) / 4}" fill="#23252a"/></svg>`
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`
+}
+
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <Stack component="section" spacing={3}>
@@ -156,6 +162,10 @@ export default function DesignSystemPreview() {
               <Avatar name="Joey Chan" />
               <Avatar name="sam@example.com" size={28} />
               <Avatar name="Pat Lee" size={36} />
+              {/* Portrait (tall) and landscape photos must still crop to a circle. */}
+              <Avatar name="Tall Photo" size={40} src={samplePhoto(120, 200)} />
+              <Avatar name="Wide Photo" size={40} src={samplePhoto(240, 120)} />
+              <Avatar name="Broken Link" size={40} src="/does-not-exist.png" />
               <CircularProgress />
               <CircularProgress size={28} />
             </Stack>

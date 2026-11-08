@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   createConversation,
+  updateMyProfile,
+  uploadMyAvatar,
   createPlatformOrganization,
   getAlerts,
   getColleagues,
@@ -26,12 +28,20 @@ import {
   updatePlatformOrganization,
   updatePlatformUser,
 } from './endpoints'
+import {
+  getOrganizationSettings,
+  updateOrganizationSettings,
+} from './settings.mock'
 import type {
   Alert,
+  UpdateMyProfileInput,
   CreateOrganizationInput,
   InviteStaffInput,
+  MySettings,
   Notification,
+  OrganizationSettings,
   SendAlertInput,
+  UserProfile,
 } from './types'
 
 /**
@@ -50,6 +60,8 @@ export const queryKeys = {
     ['me', 'conversations', conversationId, 'messages'] as const,
   colleagues: (organizationId: string) => ['organizations', organizationId, 'colleagues'] as const,
   platformAlerts: ['platform', 'alerts'] as const,
+  organizationSettings: (organizationId: string) =>
+    ['organizations', organizationId, 'settings'] as const,
 }
 
 // ---------- Signed-in user ----------
@@ -323,5 +335,131 @@ export function useInviteStaff(organizationId: string) {
         // The platform admin lists may include this new user.
         queryClient.invalidateQueries({ queryKey: queryKeys.platform }),
       ]),
+  })
+}
+
+// ---------- Settings ----------
+
+/** Shared by settings mutations so the UI can show "Saving…" for any of them. */
+export const settingsMutationKey = ['settings'] as const
+
+/** The signed-in user's own settings, read from their profile with defaults applied. */
+export const useMySettings = () =>
+  useQuery({
+    queryKey: queryKeys.profile,
+    queryFn: getProfile,
+    select: (p): MySettings => ({
+      givenName: p.givenName ?? '',
+      familyName: p.familyName ?? '',
+      email: p.email ?? '',
+      defaultLocationId: p.defaultLocationId,
+      timeFormat: p.timeFormat ?? '12h',
+      emailUrgentAlerts: p.emailUrgentAlerts ?? true,
+      emailNewMessages: p.emailNewMessages ?? false,
+      dailyHandoffDigest: p.dailyHandoffDigest ?? true,
+    }),
+  })
+
+export const useOrganizationSettings = (organizationId: string, seedName?: string) =>
+  useQuery({
+    queryKey: queryKeys.organizationSettings(organizationId),
+    queryFn: () => getOrganizationSettings(organizationId, seedName),
+    enabled: !!organizationId,
+  })
+
+/**
+ * Optimistic patch of a cached object; rolls back if the save fails.
+ * `patch` says how the changes apply to the cached shape.
+ */
+function useSettingsMutation<Cache extends object, Changes extends object>(
+  key: readonly unknown[],
+  save: (changes: Changes) => Promise<unknown>,
+  patch: (previous: Cache, changes: Changes) => Cache = (previous, changes) => ({
+    ...previous,
+    ...changes,
+  }),
+) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationKey: settingsMutationKey,
+    mutationFn: save,
+    onMutate: async (changes: Changes) => {
+      await queryClient.cancelQueries({ queryKey: key })
+      const previous = queryClient.getQueryData<Cache>(key)
+      if (previous) queryClient.setQueryData<Cache>(key, patch(previous, changes))
+      return { previous }
+    },
+    onError: (_error, _changes, context) => {
+      if (context?.previous) queryClient.setQueryData(key, context.previous)
+    },
+    // Refetch only after the last overlapping save, so an earlier response can't
+    // overwrite a newer change that's still showing optimistically.
+    onSettled: () => {
+      if (queryClient.isMutating({ mutationKey: settingsMutationKey }) === 1) {
+        return queryClient.invalidateQueries({ queryKey: key })
+      }
+    },
+  })
+}
+
+/** Settings fields the server accepts; email is the sign-in identity and can't change. */
+const editableSettings = [
+  'givenName',
+  'familyName',
+  'timeFormat',
+  'emailUrgentAlerts',
+  'emailNewMessages',
+  'dailyHandoffDigest',
+] as const
+
+/**
+ * Turns settings changes into a profile PATCH body. Only keys present in
+ * `changes` are sent; `defaultLocationId: undefined` means "last used", which
+ * the server stores as cleared (null).
+ */
+function toProfileChanges(changes: Partial<MySettings>): UpdateMyProfileInput {
+  const body: Record<string, unknown> = {}
+  for (const field of editableSettings) {
+    if (changes[field] !== undefined) body[field] = changes[field]
+  }
+  if ('defaultLocationId' in changes) body.defaultLocationId = changes.defaultLocationId ?? null
+  return body as UpdateMyProfileInput
+}
+
+export const useUpdateMySettings = () =>
+  useSettingsMutation<UserProfile, Partial<MySettings>>(
+    queryKeys.profile,
+    (changes) => updateMyProfile(toProfileChanges(changes)),
+    (profile, changes) => {
+      const { defaultLocationId, ...rest } = toProfileChanges(changes)
+      const next: UserProfile = { ...profile, ...rest }
+      if ('defaultLocationId' in toProfileChanges(changes)) {
+        if (defaultLocationId) next.defaultLocationId = defaultLocationId
+        else delete next.defaultLocationId
+      }
+      return next
+    },
+  )
+
+export const useUpdateOrganizationSettings = (organizationId: string) =>
+  useSettingsMutation<OrganizationSettings, Partial<OrganizationSettings>>(
+    queryKeys.organizationSettings(organizationId),
+    (changes) => updateOrganizationSettings(organizationId, changes),
+  )
+
+/** Uploads a new profile picture and refreshes the cached profile with its signed URL. */
+export function useUploadAvatar() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: uploadMyAvatar,
+    onSuccess: (profile) => queryClient.setQueryData(queryKeys.profile, profile),
+  })
+}
+
+export function useRemoveAvatar() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: () => updateMyProfile({ avatarKey: null }),
+    onSuccess: (profile) => queryClient.setQueryData(queryKeys.profile, profile),
   })
 }
