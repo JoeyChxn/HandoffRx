@@ -1,0 +1,87 @@
+.container {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+
+.cell {
+  height: 40px;
+  padding: 0 var(--space-3);
+  border-top: 1px solid var(--border);
+  text-align: left;
+  font-weight: var(--weight-regular);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cell:first-child {
+  padding-left: 14px;
+}
+
+.cell:last-child {
+  padding-right: var(--space-2);
+}
+
+.head .cell {
+  height: 32px;
+  border-top: none;
+  background: var(--bg-panel);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--text-muted);
+}
+
+.body .row {
+  transition: background var(--speed) var(--ease);
+}
+
+.body .row:hover {
+  background: var(--bg-hover);
+}
+
+.right {
+  text-align: right;
+}
+
+.center {
+  text-align: center;
+}
+
+/* Row actions: visible on touch, revealed on hover where hover exists. */
+.actions > * {
+  vertical-align: middle;
+}
+
+@media (hover: hover) {
+  .actions > * {
+    opacity: 0;
+    transition: opacity var(--speed) var(--ease);
+  }
+
+  .row:hover .actions > *,
+  .actions > :focus-visible,
+  .actions > :disabled {
+    opacity: 1;
+  }
+}
+
+.empty {
+  height: auto;
+  padding: 28px var(--space-4) !important;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+@media (max-width: 720px) {
+  .hideBelowSm {
+    display: none;
+  }
+}

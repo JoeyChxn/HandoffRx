@@ -1,0 +1,25 @@
+.root {
+  border-radius: var(--radius-lg);
+  background: var(--bg-panel);
+}
+
+.outlined {
+  border: 1px solid var(--border);
+}
+
+.elevation {
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-md);
+}
+
+.pad-none {
+  padding: 0;
+}
+
+.pad-sm {
+  padding: 10px;
+}
+
+.pad-md {
+  padding: var(--space-4);
+}

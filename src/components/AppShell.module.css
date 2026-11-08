@@ -1,0 +1,136 @@
+.shell {
+  display: grid;
+  grid-template-columns: 244px 1fr;
+  height: 100%;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 10px 10px 12px;
+  background: var(--bg-sidebar);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 14px;
+}
+
+.heading {
+  padding: 0 var(--space-2) var(--space-1);
+}
+
+.brand {
+  padding: 0 var(--space-2);
+  line-height: var(--control-sm);
+}
+
+.navItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--control-sm);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+}
+
+.navItem:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.navItem[aria-current='page'] {
+  background: var(--bg-active);
+  color: var(--text);
+}
+
+.navItem svg {
+  flex: none;
+  color: var(--text-muted);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: auto;
+  padding-left: var(--space-1);
+}
+
+.user {
+  flex: 1;
+}
+
+/* The content sits on an inset, rounded panel — Linear's signature layout. */
+.main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: var(--space-2) var(--space-2) var(--space-2) 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-base);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 44px;
+  flex: none;
+  padding: 0 var(--space-4) 0 var(--space-5);
+  border-bottom: 1px solid var(--border);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.body {
+  flex: 1;
+  overflow: auto;
+  padding: var(--space-6) var(--space-5);
+}
+
+.screenCenter {
+  display: grid;
+  place-items: center;
+  min-height: 100%;
+  padding: var(--space-6);
+  background: var(--bg-base);
+}
+
+@media (max-width: 720px) {
+  .shell {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  .sidebar {
+    padding-bottom: var(--space-2);
+  }
+
+  .section {
+    margin-top: 6px;
+  }
+
+  .footer {
+    margin-top: var(--space-2);
+  }
+
+  .main {
+    margin: 0 var(--space-2) var(--space-2);
+  }
+}

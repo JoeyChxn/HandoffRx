@@ -9,14 +9,24 @@ export class ApiError extends Error {
   }
 }
 
-export async function apiGet<T>(path: string): Promise<T> {
+export async function apiRequest<T>(
+  path: string,
+  options: { method?: string; body?: unknown } = {},
+): Promise<T> {
   const token = await getIdToken()
   if (!token) throw new ApiError(401, 'Not signed in')
 
   const response = await fetch(`${env.apiUrl}${path}`, {
-    headers: { Authorization: token },
+    method: options.method ?? 'GET',
+    headers: {
+      Authorization: token,
+      ...(options.body !== undefined && { 'Content-Type': 'application/json' }),
+    },
+    body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
   })
   const body = await response.json().catch(() => ({}))
   if (!response.ok) throw new ApiError(response.status, body.message ?? response.statusText)
   return body as T
 }
+
+export const apiGet = <T>(path: string) => apiRequest<T>(path)

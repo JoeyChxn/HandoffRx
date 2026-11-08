@@ -1,0 +1,157 @@
+/*
+ * Design tokens + base styles.
+ * Visual language follows linear.app (Inter Variable, 13px controls, layered greys,
+ * indigo accent). Component APIs follow MUI (variant / color / size props).
+ *
+ * Components read only these variables, so changing a token re-themes everything.
+ */
+
+:root {
+  /* Typography */
+  --font-sans: 'Inter Variable', 'Inter', -apple-system, 'SF Pro Display', system-ui, 'Segoe UI',
+    Roboto, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-md: 13px;
+  --text-lg: 14px;
+  --text-xl: 18px;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+
+  /* Spacing: one step = 4px, like MUI's theme.spacing() */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Control heights */
+  --control-sm: 28px;
+  --control-md: 32px;
+  --control-lg: 44px;
+
+  /* Radius */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-full: 9999px;
+
+  /* Motion */
+  --ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --speed: 120ms;
+
+  /* Colour: light */
+  --bg-sidebar: #efeff0;
+  --bg-base: #f9f9fa;
+  --bg-panel: #fefeff;
+  --bg-hover: #00000008;
+  --bg-active: #0000000f;
+  --bg-input: #ffffff;
+  --border: #e2e2e2;
+  --border-subtle: #00000010;
+  --border-strong: #00000020;
+  --text: #23252a;
+  --text-secondary: #5b5b5d;
+  --text-muted: #8a8f98;
+  --accent: #5e6ad2;
+  --accent-hover: #6d78d5;
+  --accent-text: #fefeff;
+  --danger: #d4483c;
+  --danger-bg: #d4483c14;
+  --warning: #c47f0e;
+  --warning-bg: #f2a81c1a;
+  --success: #2e9e6a;
+  --success-bg: #2e9e6a14;
+  --info-bg: #5e6ad214;
+  --focus-ring: #5e6ad266;
+  --shadow-sm: 0 3px 6px -2px #00000005, 0 1px 1px #0000000a;
+  --shadow-md: 0 4px 12px -2px #0000000f, 0 1px 2px #0000000a;
+
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-sidebar: #09090a;
+    --bg-base: #121213;
+    --bg-panel: #1c1c1d;
+    --bg-hover: #ffffff0a;
+    --bg-active: #ffffff12;
+    --bg-input: #ffffff08;
+    --border: #212224;
+    --border-subtle: #ffffff10;
+    --border-strong: #ffffff22;
+    --text: #f7f8f8;
+    --text-secondary: #b4b5b8;
+    --text-muted: #6b6f76;
+    --danger: #eb5757;
+    --danger-bg: #eb57571a;
+    --warning: #f2c94c;
+    --warning-bg: #f2c94c1a;
+    --success: #4cb782;
+    --success-bg: #4cb7821a;
+    --info-bg: #5e6ad226;
+    --focus-ring: #5e6ad280;
+    --shadow-sm: 0 4px 4px -1px #0000000a, 0 1px 1px #00000014;
+    --shadow-md: 0 8px 24px -4px #00000066, 0 1px 2px #00000033;
+  }
+}
+
+/* ---------- Base ---------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
+  line-height: 1.5;
+  font-feature-settings: 'cv01', 'ss03';
+  color: var(--text);
+  background: var(--bg-sidebar);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+dl,
+dd {
+  margin: 0;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+@keyframes ds-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

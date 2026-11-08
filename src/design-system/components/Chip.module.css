@@ -1,0 +1,93 @@
+.root {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  white-space: nowrap;
+  font-weight: var(--weight-medium);
+}
+
+.outlined {
+  height: 20px;
+  padding: 0 7px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-full);
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}
+
+.soft {
+  height: 20px;
+  padding: 0 7px;
+  border-radius: var(--radius-full);
+  font-size: var(--text-xs);
+  background: var(--bg-active);
+  color: var(--text-secondary);
+}
+
+/* Status indicator: coloured dot + plain label. */
+.dot {
+  font-size: var(--text-md);
+  font-weight: var(--weight-regular);
+  color: var(--text-secondary);
+}
+
+.dotMark {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+
+.success .dotMark {
+  background: var(--success);
+}
+
+.warning .dotMark {
+  background: var(--warning);
+}
+
+.danger .dotMark {
+  background: var(--danger);
+}
+
+.primary .dotMark {
+  background: var(--accent);
+}
+
+.outlined.primary,
+.soft.primary {
+  color: var(--accent);
+}
+
+.soft.primary {
+  background: var(--info-bg);
+}
+
+.outlined.success,
+.soft.success {
+  color: var(--success);
+}
+
+.soft.success {
+  background: var(--success-bg);
+}
+
+.outlined.danger,
+.soft.danger {
+  color: var(--danger);
+}
+
+.soft.danger {
+  background: var(--danger-bg);
+}
+
+.outlined.warning,
+.soft.warning {
+  color: var(--warning);
+}
+
+.soft.warning {
+  background: var(--warning-bg);
+}

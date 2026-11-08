@@ -1,5 +1,8 @@
 import { useState, type SubmitEvent } from 'react'
 import { useAuth } from '../auth/useAuth'
+import { Logo } from '../components/Logo'
+import { Alert, Button, Stack, TextField, Typography } from '../design-system'
+import styles from './Login.module.css'
 
 export default function Login() {
   const auth = useAuth()
@@ -35,52 +38,74 @@ export default function Login() {
     return run(() => auth.completeNewPassword(newPassword))
   }
 
-  if (needsNewPassword) {
-    return (
-      <form onSubmit={onNewPassword}>
-        <h1>Set a new password</h1>
-        <p>Your account was created with a temporary password. Choose a new one to continue.</p>
-        <label>
-          New password
-          <input
-            type="password"
-            autoComplete="new-password"
-            value={newPassword}
-            onChange={(e) => setNewPassword(e.target.value)}
-            required
-          />
-        </label>
-        {error && <p role="alert">{error}</p>}
-        <button disabled={busy}>Set password</button>
-      </form>
-    )
-  }
-
   return (
-    <form onSubmit={onSignIn}>
-      <h1>Log in</h1>
-      <label>
-        Email
-        <input
-          type="email"
-          autoComplete="username"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
-      </label>
-      <label>
-        Password
-        <input
-          type="password"
-          autoComplete="current-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
-      </label>
-      {error && <p role="alert">{error}</p>}
-      <button disabled={busy}>Log in</button>
-    </form>
+    <div className={styles.screen}>
+      <Stack spacing={4} className={styles.card}>
+        <Logo className={styles.logo} />
+
+        {needsNewPassword ? (
+          <>
+            <Stack spacing={2}>
+              <Typography variant="h1" align="center">
+                Set a new password
+              </Typography>
+              <Typography color="secondary" align="center">
+                Your account was created with a temporary password. Choose a new one to continue.
+              </Typography>
+            </Stack>
+            <Stack component="form" spacing={3} onSubmit={onNewPassword}>
+              <TextField
+                size="large"
+                type="password"
+                aria-label="New password"
+                placeholder="New password"
+                autoComplete="new-password"
+                autoFocus
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                required
+              />
+              {error && <Alert severity="error">{error}</Alert>}
+              <Button type="submit" variant="contained" color="primary" size="large" fullWidth loading={busy}>
+                Set password
+              </Button>
+            </Stack>
+          </>
+        ) : (
+          <>
+            <Typography variant="h1" align="center">
+              Log in to Pharmacy Handoff
+            </Typography>
+            <Stack component="form" spacing={3} onSubmit={onSignIn}>
+              <TextField
+                size="large"
+                type="email"
+                aria-label="Email"
+                placeholder="Email address"
+                autoComplete="username"
+                autoFocus
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+              <TextField
+                size="large"
+                type="password"
+                aria-label="Password"
+                placeholder="Password"
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+              {error && <Alert severity="error">{error}</Alert>}
+              <Button type="submit" variant="contained" color="primary" size="large" fullWidth loading={busy}>
+                Continue with email
+              </Button>
+            </Stack>
+          </>
+        )}
+      </Stack>
+    </div>
   )
 }

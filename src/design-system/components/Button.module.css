@@ -1,0 +1,131 @@
+.root {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: none;
+  border: 1px solid transparent;
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background var(--speed) var(--ease),
+    border-color var(--speed) var(--ease),
+    color var(--speed) var(--ease),
+    opacity var(--speed) var(--ease);
+}
+
+.root:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* Sizes */
+.small {
+  height: var(--control-sm);
+  padding: 0 10px;
+  border-radius: var(--radius-md);
+  font-size: var(--text-md);
+}
+
+.medium {
+  height: var(--control-md);
+  padding: 0 12px;
+  border-radius: var(--radius-md);
+  font-size: var(--text-md);
+}
+
+.large {
+  height: var(--control-lg);
+  padding: 0 20px;
+  border-radius: var(--radius-full);
+  font-size: var(--text-md);
+}
+
+.fullWidth {
+  width: 100%;
+}
+
+/* contained */
+.contained.primary {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.contained.primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.contained.danger {
+  background: var(--danger);
+  color: #fff;
+}
+
+.contained.danger:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.contained.neutral {
+  background: var(--bg-active);
+  color: var(--text);
+}
+
+/* outlined — the default "secondary" button in Linear */
+.outlined {
+  background: var(--bg-panel);
+  border-color: var(--border-subtle);
+  box-shadow: var(--shadow-sm);
+}
+
+.outlined:hover:not(:disabled) {
+  background: var(--bg-active);
+}
+
+.outlined.primary {
+  color: var(--accent);
+}
+
+.outlined.neutral {
+  color: var(--text);
+}
+
+.outlined.danger {
+  color: var(--danger);
+}
+
+/* text */
+.text {
+  background: transparent;
+}
+
+.text.neutral {
+  color: var(--text-secondary);
+}
+
+.text.neutral:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.text.primary {
+  color: var(--accent);
+}
+
+.text.primary:hover:not(:disabled) {
+  background: var(--info-bg);
+}
+
+/* Quiet until hovered, then red — for destructive row actions. */
+.text.danger {
+  color: var(--text-secondary);
+}
+
+.text.danger:hover:not(:disabled) {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.icon {
+  display: inline-flex;
+}

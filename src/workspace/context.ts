@@ -12,6 +12,8 @@ export interface WorkspaceContextValue {
   location?: Location
   selectOrganization(organizationId: string): void
   selectLocation(locationId: string): void
+  /** undefined while checking; true only if the server lets this user call /platform/*. */
+  isPlatformAdmin?: boolean
   reload(): void
 }
 

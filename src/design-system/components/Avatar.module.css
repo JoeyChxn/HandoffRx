@@ -1,0 +1,11 @@
+.root {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-weight: var(--weight-semibold);
+  text-transform: uppercase;
+  line-height: 1;
+}

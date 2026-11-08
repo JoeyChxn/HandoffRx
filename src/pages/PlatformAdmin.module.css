@@ -1,0 +1,24 @@
+.page {
+  max-width: 960px;
+}
+
+.createForm {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: var(--space-2);
+}
+
+@media (max-width: 720px) {
+  .createForm {
+    grid-template-columns: 1fr;
+  }
+}
+
+.orgLink {
+  color: inherit;
+  text-decoration: none;
+}
+
+.orgLink:hover {
+  text-decoration: underline;
+}

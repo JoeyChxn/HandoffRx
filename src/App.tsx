@@ -1,12 +1,23 @@
+import { lazy, Suspense } from 'react'
 import { Navigate, Outlet, Route, Routes } from 'react-router-dom'
 import { useAuth } from './auth/useAuth'
+import { useWorkspace } from './workspace/useWorkspace'
 import { WorkspaceProvider } from './workspace/WorkspaceProvider'
 import Dashboard from './pages/Dashboard'
 import Login from './pages/Login'
+import PlatformAdmin from './pages/PlatformAdmin'
+import PlatformUserDetail from './pages/PlatformUserDetail'
+import PlatformOrganizationDetail from './pages/PlatformOrganizationDetail'
+import { FullScreenLoader } from './components/FullScreenLoader'
+
+// Dev-only component catalogue; tree-shaken out of production builds.
+const DesignSystemPreview = import.meta.env.DEV
+  ? lazy(() => import('./pages/DesignSystemPreview'))
+  : null
 
 function RequireAuth() {
   const { status } = useAuth()
-  if (status === 'loading') return <p>Loading…</p>
+  if (status === 'loading') return <FullScreenLoader />
   if (status === 'signedOut') return <Navigate to="/login" replace />
   return (
     <WorkspaceProvider>
@@ -15,9 +26,16 @@ function RequireAuth() {
   )
 }
 
+function RequirePlatformAdmin() {
+  const { isPlatformAdmin } = useWorkspace()
+  if (isPlatformAdmin === undefined) return <FullScreenLoader />
+  if (!isPlatformAdmin) return <Navigate to="/" replace />
+  return <Outlet />
+}
+
 function PublicOnly() {
   const { status } = useAuth()
-  if (status === 'loading') return <p>Loading…</p>
+  if (status === 'loading') return <FullScreenLoader />
   if (status === 'signedIn') return <Navigate to="/" replace />
   return <Outlet />
 }
@@ -30,7 +48,25 @@ export default function App() {
       </Route>
       <Route element={<RequireAuth />}>
         <Route path="/" element={<Dashboard />} />
+        <Route element={<RequirePlatformAdmin />}>
+          <Route path="/platform" element={<PlatformAdmin />} />
+          <Route
+            path="/platform/organizations/:organizationId"
+            element={<PlatformOrganizationDetail />}
+          />
+          <Route path="/platform/users/:userId" element={<PlatformUserDetail />} />
+        </Route>
       </Route>
+      {DesignSystemPreview && (
+        <Route
+          path="/design-system"
+          element={
+            <Suspense fallback={<FullScreenLoader />}>
+              <DesignSystemPreview />
+            </Suspense>
+          }
+        />
+      )}
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )

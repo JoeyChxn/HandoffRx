@@ -1,0 +1,24 @@
+.root {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  row-gap: var(--space-1);
+  max-width: 520px;
+}
+
+.term,
+.detail {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-md);
+  min-width: 0;
+}
+
+.term {
+  color: var(--text-muted);
+}
+
+@media (max-width: 720px) {
+  .root {
+    grid-template-columns: 100px 1fr;
+  }
+}

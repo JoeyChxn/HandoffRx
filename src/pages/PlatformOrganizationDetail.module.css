@@ -1,0 +1,10 @@
+.back {
+  color: var(--text-secondary, inherit);
+  text-decoration: none;
+  font-size: 13px;
+  width: fit-content;
+}
+
+.back:hover {
+  text-decoration: underline;
+}

@@ -1,0 +1,72 @@
+.root {
+  margin: 0;
+}
+
+.h1 {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-medium);
+  line-height: 1.3;
+}
+
+.h2 {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-medium);
+  line-height: 1.4;
+}
+
+.h3 {
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+}
+
+.body {
+  font-size: var(--text-md);
+}
+
+.caption {
+  font-size: var(--text-sm);
+}
+
+.overline {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.primary {
+  color: var(--text);
+}
+
+.secondary {
+  color: var(--text-secondary);
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.danger {
+  color: var(--danger);
+}
+
+.inherit {
+  color: inherit;
+}
+
+.medium {
+  font-weight: var(--weight-medium);
+}
+
+.center {
+  text-align: center;
+}
+
+.noWrap {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

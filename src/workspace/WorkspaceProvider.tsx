@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { getOrganizations, getProfile } from '../api/endpoints'
-import type { Organization, UserProfile } from '../api/types'
+import { useCallback, useMemo, useState, type ReactNode } from 'react'
+import { useIsPlatformAdmin, useMyOrganizations, useProfile } from '../api/queries'
 import { WorkspaceContext, type WorkspaceContextValue } from './context'
 
 const STORAGE_KEY = 'workspace-selection'
@@ -19,37 +18,15 @@ function loadSelection(): Selection {
 }
 
 /**
- * Loads the signed-in user's profile, organizations and locations, and tracks
- * which organization/location is selected. A stale or missing stored selection
- * falls back to the first available organization / location.
+ * Exposes the signed-in user's profile, organizations and locations (fetched and
+ * cached by React Query), and tracks which organization/location is selected.
+ * A stale or missing stored selection falls back to the first available one.
  */
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
-  const [status, setStatus] = useState<WorkspaceContextValue['status']>('loading')
-  const [error, setError] = useState<string>()
-  const [profile, setProfile] = useState<UserProfile>()
-  const [organizations, setOrganizations] = useState<Organization[]>([])
+  const profileQuery = useProfile()
+  const orgsQuery = useMyOrganizations()
+  const isPlatformAdmin = useIsPlatformAdmin()
   const [selection, setSelection] = useState<Selection>(loadSelection)
-  const [reloadCount, setReloadCount] = useState(0)
-
-  useEffect(() => {
-    let cancelled = false
-    Promise.all([getProfile(), getOrganizations()])
-      .then(([p, orgs]) => {
-        if (cancelled) return
-        setProfile(p)
-        setOrganizations(orgs)
-        setError(undefined)
-        setStatus('ready')
-      })
-      .catch((e: Error) => {
-        if (cancelled) return
-        setError(e.message)
-        setStatus('error')
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [reloadCount])
 
   const persist = useCallback((next: Selection) => {
     setSelection(next)
@@ -60,6 +37,20 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  const profile = profileQuery.data
+  const organizations = useMemo(() => orgsQuery.data ?? [], [orgsQuery.data])
+  const failed = profileQuery.error ?? orgsQuery.error
+  const retrying = profileQuery.isFetching || orgsQuery.isFetching
+  const status: WorkspaceContextValue['status'] = failed
+    ? retrying
+      ? 'loading'
+      : 'error'
+    : profileQuery.isSuccess && orgsQuery.isSuccess
+      ? 'ready'
+      : 'loading'
+  const { refetch: refetchProfile } = profileQuery
+  const { refetch: refetchOrgs } = orgsQuery
+
   const value = useMemo<WorkspaceContextValue>(() => {
     const organization =
       organizations.find((o) => o.organizationId === selection.organizationId) ?? organizations[0]
@@ -69,21 +60,22 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
     return {
       status,
-      error,
+      error: failed?.message,
       profile,
       organizations,
       organization,
       location,
+      isPlatformAdmin,
       // Switching organization resets the location to that organization's first.
       selectOrganization: (organizationId) => persist({ organizationId }),
       selectLocation: (locationId) =>
         persist({ organizationId: organization?.organizationId, locationId }),
       reload: () => {
-        setStatus('loading')
-        setReloadCount((n) => n + 1)
+        refetchProfile()
+        refetchOrgs()
       },
     }
-  }, [status, error, profile, organizations, selection, persist])
+  }, [status, failed, profile, organizations, selection, isPlatformAdmin, persist, refetchProfile, refetchOrgs])
 
   return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>
 }

@@ -1,0 +1,205 @@
+import type { ReactNode } from 'react'
+import {
+  Alert,
+  Avatar,
+  Button,
+  Chip,
+  CircularProgress,
+  DescriptionList,
+  EmptyState,
+  Paper,
+  Select,
+  Stack,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  TextField,
+  Typography,
+} from '../design-system'
+
+/** Dev-only catalogue of every design-system component. Route: /design-system */
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <Stack component="section" spacing={3}>
+      <Typography variant="h2">{title}</Typography>
+      <Paper>{children}</Paper>
+    </Stack>
+  )
+}
+
+export default function DesignSystemPreview() {
+  return (
+    <div style={{ minHeight: '100%', background: 'var(--bg-base)', padding: '32px 16px' }}>
+      <Stack spacing={8} style={{ maxWidth: 880, margin: '0 auto' }}>
+        <Stack spacing={1}>
+          <Typography variant="h1">Design system</Typography>
+          <Typography color="secondary">
+            Linear look, MUI-style props. Source: <code>src/design-system/</code>
+          </Typography>
+        </Stack>
+
+        <Section title="Typography">
+          <Stack spacing={2}>
+            <Typography variant="h1">h1 — Page title</Typography>
+            <Typography variant="h2">h2 — Section title</Typography>
+            <Typography variant="h3">h3 — Panel title</Typography>
+            <Typography>body — The quick brown fox jumps over the lazy dog.</Typography>
+            <Typography variant="caption" color="secondary">caption / secondary</Typography>
+            <Typography variant="overline" color="muted">overline / muted</Typography>
+            <Typography variant="mono" color="muted">mono — org_01HXYZ8K2M</Typography>
+          </Stack>
+        </Section>
+
+        <Section title="Button">
+          <Stack spacing={4}>
+            {(['contained', 'outlined', 'text'] as const).map((variant) => (
+              <Stack key={variant} direction="row" spacing={2} alignItems="center" wrap>
+                <Typography variant="caption" color="muted" style={{ width: 72 }}>
+                  {variant}
+                </Typography>
+                <Button variant={variant} color="primary">Primary</Button>
+                <Button variant={variant} color="neutral">Neutral</Button>
+                <Button variant={variant} color="danger">Danger</Button>
+                <Button variant={variant} color="primary" disabled>Disabled</Button>
+                <Button variant={variant} color="neutral" loading>Loading</Button>
+              </Stack>
+            ))}
+            <Stack direction="row" spacing={2} alignItems="center" wrap>
+              <Typography variant="caption" color="muted" style={{ width: 72 }}>sizes</Typography>
+              <Button variant="contained" color="primary" size="small">Small</Button>
+              <Button variant="contained" color="primary" size="medium">Medium</Button>
+              <Button variant="contained" color="primary" size="large">Large</Button>
+            </Stack>
+          </Stack>
+        </Section>
+
+        <Section title="TextField & Select">
+          <Stack spacing={3} style={{ maxWidth: 360 }}>
+            <TextField label="Label" placeholder="Placeholder" />
+            <TextField label="With helper" helperText="We'll never share this." />
+            <TextField label="Error" error helperText="This field is required." defaultValue="bad" />
+            <TextField size="large" placeholder="Large (auth screens)" />
+            <TextField label="Disabled" disabled defaultValue="Read only" />
+            <Select
+              label="Select (outlined)"
+              options={[
+                { value: 'a', label: 'Downtown' },
+                { value: 'b', label: 'Uptown' },
+              ]}
+            />
+            <Select
+              variant="standard"
+              size="small"
+              aria-label="Standard select"
+              options={[{ value: 'a', label: 'Select (standard) — sidebar switcher' }]}
+            />
+          </Stack>
+        </Section>
+
+        <Section title="Alert">
+          <Stack spacing={2}>
+            <Alert severity="error" action={<Button size="small">Retry</Button>}>
+              Couldn't load organizations.
+            </Alert>
+            <Alert severity="warning">Location has no pharmacist on shift.</Alert>
+            <Alert severity="success">Organization created.</Alert>
+            <Alert severity="info">Handoffs sync every 30 seconds.</Alert>
+          </Stack>
+        </Section>
+
+        <Section title="Chip, Avatar, CircularProgress">
+          <Stack spacing={3}>
+            <Stack direction="row" spacing={2} alignItems="center" wrap>
+              <Chip label="admin" />
+              <Chip label="primary" color="primary" />
+              <Chip variant="soft" label={12} />
+              <Chip variant="soft" color="success" label="Synced" />
+              <Chip variant="soft" color="danger" label="Overdue" />
+              <Chip variant="soft" color="warning" label="Pending" />
+            </Stack>
+            <Stack direction="row" spacing={4} alignItems="center" wrap>
+              <Chip variant="dot" color="success" label="Active" />
+              <Chip variant="dot" label="Inactive" />
+              <Chip variant="dot" color="warning" label="Pending" />
+              <Chip variant="dot" color="danger" label="Failed" />
+            </Stack>
+            <Stack direction="row" spacing={3} alignItems="center">
+              <Avatar name="Joey Chan" />
+              <Avatar name="sam@example.com" size={28} />
+              <Avatar name="Pat Lee" size={36} />
+              <CircularProgress />
+              <CircularProgress size={28} />
+            </Stack>
+          </Stack>
+        </Section>
+
+        <Section title="DescriptionList">
+          <DescriptionList
+            items={[
+              { label: 'Organization', value: 'Rexall Group' },
+              { label: 'Role', value: <Chip label="admin" /> },
+              { label: 'Location', value: 'Downtown, Toronto' },
+            ]}
+          />
+        </Section>
+
+        <Section title="Table">
+          <TableContainer>
+            <Table aria-label="Example">
+              <TableHead>
+                <TableRow>
+                  <TableCell>Name</TableCell>
+                  <TableCell hideBelow="sm">ID</TableCell>
+                  <TableCell width={110}>Status</TableCell>
+                  <TableCell width={110} aria-label="Actions" />
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                <TableRow>
+                  <TableCell>
+                    <Typography weight="medium" component="span">Rexall Group</Typography>
+                  </TableCell>
+                  <TableCell hideBelow="sm">
+                    <Typography variant="mono" color="muted">org_01HXYZ8K2M</Typography>
+                  </TableCell>
+                  <TableCell>
+                    <Chip variant="dot" color="success" label="Active" />
+                  </TableCell>
+                  <TableCell actions>
+                    <Button variant="text" color="danger">Deactivate</Button>
+                  </TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell>
+                    <Typography weight="medium" component="span">Main St Pharmacy</Typography>
+                  </TableCell>
+                  <TableCell hideBelow="sm">
+                    <Typography variant="mono" color="muted">org_01HXYZ9P4Q</Typography>
+                  </TableCell>
+                  <TableCell>
+                    <Chip variant="dot" label="Inactive" />
+                  </TableCell>
+                  <TableCell actions>
+                    <Button>Activate</Button>
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
+          </TableContainer>
+        </Section>
+
+        <Section title="EmptyState">
+          <EmptyState
+            title="No handoffs yet"
+            description="Handoffs created at this location will show up here."
+            action={<Button variant="contained" color="primary">New handoff</Button>}
+          />
+        </Section>
+      </Stack>
+    </div>
+  )
+}
