@@ -1,5 +1,5 @@
 import { useState, type SubmitEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import { Logo } from '../components/Logo'
 import { Alert, Button, Stack, TextField, Typography } from '../design-system'
@@ -8,6 +8,8 @@ import styles from './Login.module.css'
 export default function Login() {
   const auth = useAuth()
   const navigate = useNavigate()
+  // Set by the password reset flow after a successful reset.
+  const notice = (useLocation().state as { notice?: string } | null)?.notice
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string>()
@@ -64,10 +66,14 @@ export default function Login() {
                 onChange={(e) => setPassword(e.target.value)}
                 required
               />
+              {notice && !error && <Alert severity="success">{notice}</Alert>}
               {error && <Alert severity="error">{error}</Alert>}
               <Button type="submit" variant="contained" color="primary" size="large" fullWidth loading={busy}>
                 Continue with email
               </Button>
+              <Typography color="secondary" align="center">
+                <Link to="/forgot-password">Forgot password?</Link>
+              </Typography>
             </Stack>
         </>
       </Stack>

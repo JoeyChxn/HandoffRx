@@ -20,7 +20,7 @@ Linear's look, MUI's API. No component library; every component is ours.
 | `Chip` | `label`, `variant` outlined / soft / dot, `color` |
 | `Icon` | `name` (key in [icons.ts](icons.ts)), `size`. Lucide icons via Iconify, bundled at build time |
 | `IconButton` | `icon`, `label` (required: aria-label + tooltip), `size`, `color`, `pressed`, `loading`, `tooltipAlign` |
-| `Avatar` | `name` (initials derived), `size` |
+| `Avatar` | `name` (initials derived), `size`, `src`, `variant` circular (people) / rounded (organizations) |
 | `CircularProgress` | `size` |
 | `Paper` | `variant` outlined / elevation, `padding` |
 | `Table`, `TableContainer`, `TableHead`, `TableBody`, `TableRow`, `TableCell`, `TableEmpty` | `TableCell`: `align`, `width`, `hideBelow="sm"`, `actions` (reveal on row hover) |

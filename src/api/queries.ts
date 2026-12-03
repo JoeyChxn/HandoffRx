@@ -1,6 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   createConversation,
+  getOrganizationSettings,
+  updateOrganizationSettings,
+  uploadOrganizationLogo,
   updateMyProfile,
   uploadMyAvatar,
   createPlatformOrganization,
@@ -28,10 +31,6 @@ import {
   updatePlatformOrganization,
   updatePlatformUser,
 } from './endpoints'
-import {
-  getOrganizationSettings,
-  updateOrganizationSettings,
-} from './settings.mock'
 import type {
   Alert,
   UpdateMyProfileInput,
@@ -360,10 +359,10 @@ export const useMySettings = () =>
     }),
   })
 
-export const useOrganizationSettings = (organizationId: string, seedName?: string) =>
+export const useOrganizationSettings = (organizationId: string) =>
   useQuery({
     queryKey: queryKeys.organizationSettings(organizationId),
-    queryFn: () => getOrganizationSettings(organizationId, seedName),
+    queryFn: () => getOrganizationSettings(organizationId),
     enabled: !!organizationId,
   })
 
@@ -378,6 +377,8 @@ function useSettingsMutation<Cache extends object, Changes extends object>(
     ...previous,
     ...changes,
   }),
+  /** Other cached queries that show this data (e.g. lists with the org's name and logo). */
+  alsoRefresh: readonly (readonly unknown[])[] = [],
 ) {
   const queryClient = useQueryClient()
   return useMutation({
@@ -396,7 +397,9 @@ function useSettingsMutation<Cache extends object, Changes extends object>(
     // overwrite a newer change that's still showing optimistically.
     onSettled: () => {
       if (queryClient.isMutating({ mutationKey: settingsMutationKey }) === 1) {
-        return queryClient.invalidateQueries({ queryKey: key })
+        return Promise.all(
+          [key, ...alsoRefresh].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+        )
       }
     },
   })
@@ -445,7 +448,26 @@ export const useUpdateOrganizationSettings = (organizationId: string) =>
   useSettingsMutation<OrganizationSettings, Partial<OrganizationSettings>>(
     queryKeys.organizationSettings(organizationId),
     (changes) => updateOrganizationSettings(organizationId, changes),
+    undefined,
+    // The sidebar and platform list show the name and logo too.
+    [queryKeys.myOrganizations, queryKeys.platformOrganizations],
   )
+
+/** Uploads an organization logo (admins only) and refreshes the cached settings with its signed URL. */
+export function useUploadOrganizationLogo(organizationId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (file: File) => uploadOrganizationLogo(organizationId, file),
+    onSuccess: (settings) => {
+      queryClient.setQueryData(queryKeys.organizationSettings(organizationId), settings)
+      // The sidebar and platform list show the logo too.
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.myOrganizations }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.platformOrganizations }),
+      ])
+    },
+  })
+}
 
 /** Uploads a new profile picture and refreshes the cached profile with its signed URL. */
 export function useUploadAvatar() {

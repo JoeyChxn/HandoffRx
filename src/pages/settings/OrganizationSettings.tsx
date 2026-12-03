@@ -1,5 +1,9 @@
 import { useRef, useState } from 'react'
-import { useOrganizationSettings, useUpdateOrganizationSettings } from '../../api/queries'
+import {
+  useOrganizationSettings,
+  useUpdateOrganizationSettings,
+  useUploadOrganizationLogo,
+} from '../../api/queries'
 import { ImageCropDialog } from '../../components/ImageCropDialog'
 import { SettingsShell } from '../../components/settings/SettingsShell'
 import {
@@ -17,7 +21,6 @@ import {
   EmptyState,
   Icon,
   Select,
-  Switch,
   Typography,
 } from '../../design-system'
 import { useWorkspace } from '../../workspace/useWorkspace'
@@ -40,8 +43,9 @@ const timeZones = [
 export default function OrganizationSettings() {
   const ws = useWorkspace()
   const organizationId = ws.organization?.organizationId ?? ''
-  const settingsQuery = useOrganizationSettings(organizationId, ws.organization?.name)
+  const settingsQuery = useOrganizationSettings(organizationId)
   const update = useUpdateOrganizationSettings(organizationId)
+  const uploadLogo = useUploadOrganizationLogo(organizationId)
   const fileInput = useRef<HTMLInputElement>(null)
   const [logoError, setLogoError] = useState<string>()
   // The picked file waiting to be cropped; the crop dialog is open while it's set.
@@ -66,13 +70,8 @@ export default function OrganizationSettings() {
       setCropFile(null)
       return
     }
-    // Mock: store as a data URL. The real API will take an upload instead.
-    const reader = new FileReader()
-    reader.onload = () => {
-      update.mutate({ logoUrl: reader.result as string })
-      setCropFile(null)
-    }
-    reader.readAsDataURL(cropped)
+    uploadLogo.mutate(cropped)
+    setCropFile(null)
   }
 
   return (
@@ -84,7 +83,7 @@ export default function OrganizationSettings() {
         onCancel={() => setCropFile(null)}
         onConfirm={onCropped}
       />
-      <SettingsPage title="General" error={update.error}>
+      <SettingsPage title="General" error={update.error ?? uploadLogo.error}>
         {settingsQuery.isPending && (
           <EmptyState>
             <CircularProgress />
@@ -107,12 +106,8 @@ export default function OrganizationSettings() {
                   )
                 }
               >
-                {s.logoUrl ? (
-                  <img src={s.logoUrl} alt="" width={36} height={36} style={{ flex: 'none', borderRadius: 8, objectFit: 'cover' }} />
-                ) : (
-                  <Avatar name={s.name} size={36} />
-                )}
-                <Button startIcon={<Icon name="upload" size={14} />} onClick={() => fileInput.current?.click()}>
+                <Avatar variant="rounded" name={s.name} src={s.logoUrl} size={36} />
+                <Button startIcon={<Icon name="upload" size={14} />} loading={uploadLogo.isPending} onClick={() => fileInput.current?.click()}>
                   Upload
                 </Button>
                 {s.logoUrl && (

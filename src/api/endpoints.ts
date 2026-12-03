@@ -11,6 +11,8 @@ import type {
   CreateOrganizationInput,
   Organization,
   OrganizationDetails,
+  OrganizationSettings,
+  OrganizationSettingsResponse,
   PlatformLocationDetails,
   PlatformOrganization,
   PlatformUser,
@@ -129,15 +131,15 @@ export const AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 export const AVATAR_MAX_BYTES = 5 * 1024 * 1024
 
 /**
- * Uploads a picture straight to S3 using a presigned POST, then saves it on the
- * profile. Returns the updated profile (with a fresh signed avatarUrl).
+ * Asks the API for a presigned POST at `path`, uploads the file straight to S3
+ * with it, and returns the object key to save on the profile or organization.
  */
-export async function uploadMyAvatar(file: File): Promise<UserProfile> {
+async function uploadImage(path: string, file: File): Promise<string> {
   const { url, fields, key } = await apiRequest<{
     url: string
     fields: Record<string, string>
     key: string
-  }>('/staff/me/avatar', { method: 'POST', body: { contentType: file.type } })
+  }>(path, { method: 'POST', body: { contentType: file.type } })
 
   // The file must be the last form field.
   const form = new FormData()
@@ -145,6 +147,64 @@ export async function uploadMyAvatar(file: File): Promise<UserProfile> {
   form.append('file', file)
   const upload = await fetch(url, { method: 'POST', body: form })
   if (!upload.ok) throw new Error('Could not upload the picture. Try a smaller image.')
+  return key
+}
 
-  return updateMyProfile({ avatarKey: key })
+/** Uploads a profile picture and saves it. Returns the updated profile (fresh signed avatarUrl). */
+export async function uploadMyAvatar(file: File): Promise<UserProfile> {
+  return updateMyProfile({ avatarKey: await uploadImage('/staff/me/avatar', file) })
+}
+
+// ---------- Organization settings (admins write; any member can read) ----------
+
+const regionLabels: Record<string, string> = {
+  'ca-central-1': 'Canada (ca-central-1)',
+  'us-east-1': 'US East (us-east-1)',
+  'us-west-2': 'US West (us-west-2)',
+}
+
+const toOrganizationSettings = (r: OrganizationSettingsResponse): OrganizationSettings => ({
+  organizationId: r.organizationId,
+  name: r.name,
+  logoUrl: r.logoUrl,
+  contactEmail: r.contactEmail ?? '',
+  phone: r.phone ?? '',
+  timeZone: r.timeZone ?? 'America/Toronto',
+  dataRegion: r.dataRegion ? (regionLabels[r.dataRegion] ?? r.dataRegion) : 'Unknown',
+})
+
+export const getOrganizationSettings = (organizationId: string) =>
+  apiGet<OrganizationSettingsResponse>(`/organizations/${organizationId}/settings`).then(
+    toOrganizationSettings,
+  )
+
+/**
+ * Saves settings changes. Only keys present in `changes` are sent; a logoUrl
+ * of undefined means "remove the logo". Empty contact fields clear on the server.
+ */
+export function updateOrganizationSettings(
+  organizationId: string,
+  changes: Partial<OrganizationSettings>,
+) {
+  const body: Record<string, unknown> = {}
+  for (const field of ['name', 'contactEmail', 'phone', 'timeZone'] as const) {
+    if (changes[field] !== undefined) body[field] = changes[field]
+  }
+  if ('logoUrl' in changes && !changes.logoUrl) body.logoKey = null
+  return apiRequest<OrganizationSettingsResponse>(`/organizations/${organizationId}/settings`, {
+    method: 'PATCH',
+    body,
+  }).then(toOrganizationSettings)
+}
+
+/** Uploads a logo and saves it. Returns the updated settings (fresh signed logoUrl). */
+export async function uploadOrganizationLogo(
+  organizationId: string,
+  file: File,
+): Promise<OrganizationSettings> {
+  const logoKey = await uploadImage(`/organizations/${organizationId}/logo`, file)
+  return apiRequest<OrganizationSettingsResponse>(`/organizations/${organizationId}/settings`, {
+    method: 'PATCH',
+    body: { logoKey },
+  }).then(toOrganizationSettings)
 }

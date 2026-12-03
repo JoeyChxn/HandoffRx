@@ -1,18 +1,11 @@
 import { useState, type SubmitEvent } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
+import { isValidNewPassword } from '../auth/passwordPolicy'
 import { Logo } from '../components/Logo'
-import { Alert, Button, Stack, TextField, Typography } from '../design-system'
+import { NewPasswordFields } from '../components/NewPasswordFields'
+import { Alert, Button, Stack, Typography } from '../design-system'
 import styles from './Login.module.css'
-
-// Mirrors the staff user pool's password policy (auth-stack.ts).
-const rules = [
-  { label: 'At least 8 characters', test: (p: string) => p.length >= 8 },
-  { label: 'One lowercase letter', test: (p: string) => /[a-z]/.test(p) },
-  { label: 'One uppercase letter', test: (p: string) => /[A-Z]/.test(p) },
-  { label: 'One number', test: (p: string) => /\d/.test(p) },
-  { label: 'One symbol', test: (p: string) => /[^A-Za-z0-9]/.test(p) },
-]
 
 /**
  * Shown after signing in with a temporary password (an invited account's first
@@ -29,9 +22,7 @@ export default function SetPassword() {
 
   if (!auth.passwordChallengePending) return <Navigate to="/login" replace />
 
-  const meetsRules = rules.every((r) => r.test(password))
-  const matches = password === confirm
-  const canSubmit = meetsRules && matches && confirm !== ''
+  const canSubmit = isValidNewPassword(password, confirm)
 
   const onSubmit = async (e: SubmitEvent) => {
     e.preventDefault()
@@ -67,39 +58,13 @@ export default function SetPassword() {
         </Stack>
 
         <Stack component="form" spacing={3} onSubmit={onSubmit}>
-          <TextField
-            size="large"
-            type="password"
-            aria-label="New password"
-            placeholder="New password"
-            autoComplete="new-password"
+          <NewPasswordFields
             autoFocus
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
+            password={password}
+            confirm={confirm}
+            onPasswordChange={setPassword}
+            onConfirmChange={setConfirm}
           />
-          <TextField
-            size="large"
-            type="password"
-            aria-label="Confirm new password"
-            placeholder="Confirm new password"
-            autoComplete="new-password"
-            value={confirm}
-            onChange={(e) => setConfirm(e.target.value)}
-            required
-          />
-
-          <Stack component="ul" spacing={1} aria-label="Password requirements" style={{ margin: 0, padding: 0, listStyle: 'none' }}>
-            {rules.map((r) => (
-              <li key={r.label}>
-                <Typography color={r.test(password) ? 'primary' : 'muted'} component="span">
-                  {r.test(password) ? '✓' : '○'} {r.label}
-                </Typography>
-              </li>
-            ))}
-          </Stack>
-
-          {confirm !== '' && !matches && <Alert severity="error">Passwords don’t match.</Alert>}
           {error && <Alert severity="error">{error}</Alert>}
 
           <Button type="submit" variant="contained" color="primary" size="large" fullWidth loading={busy} disabled={!canSubmit}>

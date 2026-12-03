@@ -1,11 +1,17 @@
 import { useEffect, useState } from 'react'
 import Cropper, { type Area } from 'react-easy-crop'
-import { Alert, Button, Dialog, Icon, Slider, Typography } from '../design-system'
-import { cropToSquare } from '../lib/cropImage'
+import { Alert, Button, cx, Dialog, Icon, ROUNDED_AVATAR_RADIUS, Slider, Typography } from '../design-system'
+import { cropToSquare, outputType } from '../lib/cropImage'
 import styles from './ImageCropDialog.module.css'
 
-const MIN_ZOOM = 1
+/** Zoom 1 = the photo just fills the guide. Above that zooms in. */
+const FILL_ZOOM = 1
 const MAX_ZOOM = 4
+/**
+ * How far out you can zoom: to half the size at which the whole photo fits in
+ * the guide. Leaves room around any photo, however tall or wide.
+ */
+const ZOOM_OUT_FACTOR = 0.5
 
 export interface ImageCropDialogProps {
   /** The picked image. The dialog is open while this is set. */
@@ -70,7 +76,11 @@ function CropEditor({
   Pick<ImageCropDialogProps, 'saving' | 'error' | 'onCancel' | 'onConfirm'> & { file: File }) {
   const [imageUrl, setImageUrl] = useState<string>()
   const [crop, setCrop] = useState({ x: 0, y: 0 })
-  const [zoom, setZoom] = useState(MIN_ZOOM)
+  const [zoom, setZoom] = useState(FILL_ZOOM)
+  // Set once the photo loads: short side / long side (1 for a square photo).
+  const [fitZoom, setFitZoom] = useState(1)
+  const minZoom = fitZoom * ZOOM_OUT_FACTOR
+  const transparent = outputType(file) !== 'image/jpeg'
   const [area, setArea] = useState<Area>()
   const [processing, setProcessing] = useState(false)
   const [processError, setProcessError] = useState<string>()
@@ -101,14 +111,21 @@ function CropEditor({
 
   return (
     <>
-      <div className={styles.stage}>
+      {/* Background shows what fills any space around the photo when zoomed out. */}
+      <div className={cx(styles.stage, transparent ? styles.transparentBg : styles.whiteBg)}>
         {imageUrl && (
           <Cropper
             image={imageUrl}
             crop={crop}
             zoom={zoom}
-            minZoom={MIN_ZOOM}
+            minZoom={minZoom}
             maxZoom={MAX_ZOOM}
+            // Below "fill", the photo must be free to sit inside the guide with space
+            // around it; above it, keep the guide covered so there are no gaps.
+            restrictPosition={zoom >= FILL_ZOOM}
+            onMediaLoaded={(m) =>
+              setFitZoom(Math.min(m.naturalWidth, m.naturalHeight) / Math.max(m.naturalWidth, m.naturalHeight))
+            }
             aspect={1}
             cropShape={shape === 'round' ? 'round' : 'rect'}
             showGrid={false}
@@ -117,7 +134,11 @@ function CropEditor({
             onZoomChange={setZoom}
             onCropComplete={(_, pixels) => setArea(pixels)}
             classes={{ cropAreaClassName: styles.cropArea }}
-            style={shape === 'square' ? { cropAreaStyle: { borderRadius: 12 } } : undefined}
+            style={
+              shape === 'square'
+                ? { cropAreaStyle: { borderRadius: `${ROUNDED_AVATAR_RADIUS * 100}%` } }
+                : undefined
+            }
           />
         )}
       </div>
@@ -126,7 +147,7 @@ function CropEditor({
         <Icon name="zoomOut" />
         <Slider
           aria-label="Zoom"
-          min={MIN_ZOOM}
+          min={minZoom}
           max={MAX_ZOOM}
           step={0.01}
           value={zoom}
@@ -136,7 +157,7 @@ function CropEditor({
         <Icon name="zoomIn" />
       </div>
       <Typography variant="caption" color="muted" component="p" className={styles.hint}>
-        Drag to reposition. Scroll, pinch or use the slider to zoom.
+        Drag to reposition. Scroll, pinch or use the slider to zoom; zoom out to fit the whole picture.
       </Typography>
 
       {message && (

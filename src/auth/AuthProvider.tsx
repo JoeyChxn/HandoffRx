@@ -28,6 +28,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setPasswordChallengePending(false)
         setStatus('signedIn')
       },
+      requestPasswordReset: cognito.requestPasswordReset,
+      confirmPasswordReset: cognito.confirmPasswordReset,
       cancelNewPassword() {
         cognito.cancelNewPasswordChallenge()
         setPasswordChallengePending(false)

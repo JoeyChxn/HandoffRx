@@ -5,6 +5,7 @@ import { useWorkspace } from './workspace/useWorkspace'
 import { WorkspaceProvider } from './workspace/WorkspaceProvider'
 import Dashboard from './pages/Dashboard'
 import Inbox from './pages/Inbox'
+import ForgotPassword from './pages/ForgotPassword'
 import Login from './pages/Login'
 import SetPassword from './pages/SetPassword'
 import OrganizationAdmin from './pages/OrganizationAdmin'
@@ -58,6 +59,7 @@ export default function App() {
     <Routes>
       <Route element={<PublicOnly />}>
         <Route path="/login" element={<Login />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/set-password" element={<SetPassword />} />
       </Route>
       <Route element={<RequireAuth />}>

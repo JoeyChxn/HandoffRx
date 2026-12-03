@@ -38,6 +38,8 @@ export interface Location {
 export interface Organization {
   organizationId: string
   name?: string
+  /** Short-lived signed URL of the logo; undefined shows initials. */
+  logoUrl?: string
   role: 'ADMIN' | 'STAFF'
   locations: Location[]
 }
@@ -45,6 +47,8 @@ export interface Organization {
 export interface PlatformOrganization {
   organizationId: string
   name?: string
+  /** Short-lived signed URL of the logo; undefined shows initials. */
+  logoUrl?: string
   status?: 'ACTIVE' | 'INACTIVE'
 }
 
@@ -219,18 +223,26 @@ export interface InviteStaffInput {
 export interface OrganizationSettings {
   organizationId: string
   name: string
-  /** Data URL or https URL; undefined shows initials. */
+  /** Short-lived signed URL of the logo; undefined shows initials. */
   logoUrl?: string
   contactEmail: string
   phone: string
   /** IANA time zone, e.g. America/Toronto. */
   timeZone: string
-  /** Read-only: chosen when the organization is created. */
+  /** Read-only: where the organization's data is stored. */
   dataRegion: string
-  requirePharmacistSignOff: boolean
-  escalateUnacknowledgedAlerts: boolean
-  /** Minutes before shift end to remind staff to write a handoff. 0 = off. */
-  handoffReminderMinutes: number
+}
+
+/** Settings as returned by GET/PATCH /organizations/{id}/settings. */
+export interface OrganizationSettingsResponse {
+  organizationId: string
+  name: string
+  logoUrl?: string
+  contactEmail?: string
+  phone?: string
+  timeZone?: string
+  /** AWS region code, e.g. ca-central-1. */
+  dataRegion?: string
 }
 
 export interface MySettings {

@@ -166,6 +166,9 @@ export default function DesignSystemPreview() {
               <Avatar name="Tall Photo" size={40} src={samplePhoto(120, 200)} />
               <Avatar name="Wide Photo" size={40} src={samplePhoto(240, 120)} />
               <Avatar name="Broken Link" size={40} src="/does-not-exist.png" />
+              {/* variant="rounded" is for organizations. */}
+              <Avatar variant="rounded" name="Rexall Group" size={40} />
+              <Avatar variant="rounded" name="Logo Photo" size={40} src={samplePhoto(240, 120)} />
               <CircularProgress />
               <CircularProgress size={28} />
             </Stack>

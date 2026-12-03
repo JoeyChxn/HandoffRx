@@ -8,6 +8,8 @@ export interface AuthContextValue {
   signIn(email: string, password: string): Promise<SignInResult>
   completeNewPassword(newPassword: string): Promise<void>
   cancelNewPassword(): void
+  requestPasswordReset(email: string): Promise<void>
+  confirmPasswordReset(email: string, code: string, newPassword: string): Promise<void>
   signOut(): void
 }
 

@@ -32,7 +32,14 @@ export function AppShell({
     <div className={styles.shell}>
       <aside className={styles.sidebar}>
         {ws.organizations.length > 0 && ws.organization ? (
-          <Select
+          <div className={styles.orgSwitcher}>
+            <Avatar
+              variant="rounded"
+              name={ws.organization.name ?? ws.organization.organizationId}
+              src={ws.organization.logoUrl}
+              size={20}
+            />
+            <Select
             variant="standard"
             size="small"
             aria-label="Organization"
@@ -42,7 +49,8 @@ export function AppShell({
               value: o.organizationId,
               label: o.name ?? o.organizationId,
             }))}
-          />
+            />
+          </div>
         ) : (
           <Typography variant="h3" className={styles.brand}>
             Pharmacy Handoff

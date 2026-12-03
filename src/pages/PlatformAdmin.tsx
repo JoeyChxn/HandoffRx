@@ -8,6 +8,7 @@ import {
   useUpdateUser,
 } from '../api/queries'
 import { AppShell } from '../components/AppShell'
+import { OrganizationLabel } from '../components/OrganizationLabel'
 import { PersonLabel } from '../components/PersonLabel'
 import {
   Alert,
@@ -136,15 +137,17 @@ export default function PlatformAdmin() {
                     <TableRow key={o.organizationId}>
                       <TableCell>
                         <Link className={styles.orgLink} to={`/platform/organizations/${o.organizationId}`}>
-                          {o.name ? (
-                            <Typography weight="medium" component="span">
-                              {o.name}
-                            </Typography>
-                          ) : (
-                            <Typography color="muted" component="span">
-                              Untitled
-                            </Typography>
-                          )}
+                          <OrganizationLabel name={o.name ?? o.organizationId} src={o.logoUrl}>
+                            {o.name ? (
+                              <Typography weight="medium" component="span" noWrap>
+                                {o.name}
+                              </Typography>
+                            ) : (
+                              <Typography color="muted" component="span">
+                                Untitled
+                              </Typography>
+                            )}
+                          </OrganizationLabel>
                         </Link>
                       </TableCell>
                       <TableCell hideBelow="sm" title={o.organizationId}>

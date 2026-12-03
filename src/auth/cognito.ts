@@ -51,6 +51,31 @@ export function completeNewPassword(newPassword: string): Promise<void> {
   })
 }
 
+/** Emails a password reset code. Resolves once Cognito has sent it. */
+export function requestPasswordReset(email: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    userFor(email).forgotPassword({
+      onSuccess: () => resolve(),
+      onFailure: reject,
+      inputVerificationCode: () => resolve(),
+    })
+  })
+}
+
+/** Sets a new password using the emailed code. */
+export function confirmPasswordReset(
+  email: string,
+  code: string,
+  newPassword: string,
+): Promise<void> {
+  return new Promise((resolve, reject) => {
+    userFor(email).confirmPassword(code, newPassword, {
+      onSuccess: () => resolve(),
+      onFailure: reject,
+    })
+  })
+}
+
 /** Returns a valid ID token (refreshing if needed), or null when signed out. */
 export function getIdToken(): Promise<string | null> {
   const user = pool.getCurrentUser()

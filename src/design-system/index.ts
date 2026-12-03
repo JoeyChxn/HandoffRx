@@ -5,7 +5,7 @@
  */
 export { cx } from './cx'
 export { Alert, type AlertProps } from './components/Alert'
-export { Avatar, type AvatarProps } from './components/Avatar'
+export { Avatar, ROUNDED_AVATAR_RADIUS, type AvatarProps } from './components/Avatar'
 export { Button, type ButtonProps } from './components/Button'
 export { Chip, type ChipProps } from './components/Chip'
 export { CircularProgress, type CircularProgressProps } from './components/CircularProgress'
