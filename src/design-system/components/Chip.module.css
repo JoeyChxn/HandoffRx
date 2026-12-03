@@ -58,7 +58,7 @@
 
 .outlined.primary,
 .soft.primary {
-  color: var(--accent);
+  color: var(--accent-fg);
 }
 
 .soft.primary {

@@ -7,7 +7,7 @@
   border: 1px solid transparent;
   border-radius: var(--radius-md);
   background: transparent;
-  color: var(--text-secondary);
+  color: var(--icon);
   cursor: pointer;
   transition:
     background var(--speed) var(--ease),
@@ -16,7 +16,7 @@
 
 .root:hover:not(:disabled) {
   background: var(--bg-hover);
-  color: var(--text);
+  color: var(--icon);
 }
 
 .root:disabled {
@@ -37,12 +37,12 @@
 /* Toggle on (aria-pressed), e.g. an active filter. */
 .root[aria-pressed='true'] {
   background: var(--bg-active);
-  color: var(--text);
+  color: var(--icon);
 }
 
 .primary[aria-pressed='true'] {
   background: var(--info-bg);
-  color: var(--accent);
+  color: var(--accent-fg);
 }
 
 .danger:hover:not(:disabled) {
@@ -107,4 +107,16 @@
 .end:focus-visible::after,
 .start:focus-visible::after {
   transform: translateY(0);
+}
+
+/* Tooltip above the button, for buttons near a bottom edge (otherwise the hidden tooltip overflows it). */
+.top::after {
+  top: auto;
+  bottom: calc(100% + 6px);
+  transform: translate(-50%, 2px);
+}
+
+.top.end::after,
+.top.start::after {
+  transform: translateY(2px);
 }

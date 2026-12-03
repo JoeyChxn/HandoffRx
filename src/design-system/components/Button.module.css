@@ -83,7 +83,7 @@
 }
 
 .outlined.primary {
-  color: var(--accent);
+  color: var(--accent-fg);
 }
 
 .outlined.neutral {
@@ -109,7 +109,7 @@
 }
 
 .text.primary {
-  color: var(--accent);
+  color: var(--accent-fg);
 }
 
 .text.primary:hover:not(:disabled) {

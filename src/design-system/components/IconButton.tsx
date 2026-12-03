@@ -18,6 +18,8 @@ export interface IconButtonProps
   loading?: boolean
   /** Which edge the tooltip lines up with. Use `end` for buttons near a right edge. */
   tooltipAlign?: 'center' | 'start' | 'end'
+  /** Which side the tooltip opens on. Use `top` for buttons near a bottom edge. */
+  tooltipSide?: 'bottom' | 'top'
 }
 
 /** Square icon-only button with a tooltip, like MUI's IconButton. */
@@ -29,6 +31,7 @@ export function IconButton({
   pressed,
   loading,
   tooltipAlign = 'center',
+  tooltipSide = 'bottom',
   disabled,
   className,
   type = 'button',
@@ -47,6 +50,7 @@ export function IconButton({
         styles[size],
         styles[color],
         tooltipAlign !== 'center' && styles[tooltipAlign],
+        tooltipSide === 'top' && styles.top,
         className,
       )}
       {...rest}

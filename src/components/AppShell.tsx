@@ -114,7 +114,7 @@ export function AppShell({
           <Typography color="secondary" noWrap title={displayName} className={styles.user}>
             {displayName}
           </Typography>
-          <IconButton icon="settings" label="Settings" onClick={() => navigate('/settings')} />
+          <IconButton icon="settings" label="Settings" tooltipSide="top" onClick={() => navigate('/settings')} />
           <Button variant="text" onClick={signOut}>
             Log out
           </Button>

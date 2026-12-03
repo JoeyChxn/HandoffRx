@@ -134,7 +134,7 @@
 
 .kindIcon.system {
   background: var(--info-bg);
-  color: var(--accent);
+  color: var(--accent-fg);
 }
 
 /* ---------- Detail ---------- */

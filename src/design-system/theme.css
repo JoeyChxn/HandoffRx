@@ -1,7 +1,7 @@
 /*
  * Design tokens + base styles.
  * Visual language follows linear.app (Inter Variable, 13px controls, layered greys,
- * indigo accent). Component APIs follow MUI (variant / color / size props).
+ * deep teal accent). Component APIs follow MUI (variant / color / size props).
  *
  * Components read only these variables, so changing a token re-themes everything.
  */
@@ -58,17 +58,19 @@
   --text: #23252a;
   --text-secondary: #5b5b5d;
   --text-muted: #8a8f98;
-  --accent: #5e6ad2;
-  --accent-hover: #6d78d5;
-  --accent-text: #fefeff;
+  --accent: #0f766e;
+  --accent-hover: #14857c;
+  --accent-text: #ffffff;
+  --accent-fg: #0f766e; /* accent used as text/icon colour on page backgrounds */
+  --icon: #0f766e;
   --danger: #d4483c;
   --danger-bg: #d4483c14;
   --warning: #c47f0e;
   --warning-bg: #f2a81c1a;
-  --success: #2e9e6a;
-  --success-bg: #2e9e6a14;
-  --info-bg: #5e6ad214;
-  --focus-ring: #5e6ad266;
+  --success: #3f8f2a;
+  --success-bg: #3f8f2a14;
+  --info-bg: #0f766e14;
+  --focus-ring: #0f766e66;
   --shadow-sm: 0 3px 6px -2px #00000005, 0 1px 1px #0000000a;
   --shadow-md: 0 4px 12px -2px #0000000f, 0 1px 2px #0000000a;
 
@@ -77,6 +79,8 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
+    --accent-fg: #2dd4bf;
+    --icon: #2dd4bf;
     --bg-sidebar: #09090a;
     --bg-base: #121213;
     --bg-panel: #1c1c1d;
@@ -93,10 +97,10 @@
     --danger-bg: #eb57571a;
     --warning: #f2c94c;
     --warning-bg: #f2c94c1a;
-    --success: #4cb782;
-    --success-bg: #4cb7821a;
-    --info-bg: #5e6ad226;
-    --focus-ring: #5e6ad280;
+    --success: #6cc04a;
+    --success-bg: #6cc04a1a;
+    --info-bg: #0f766e26;
+    --focus-ring: #0f766e80;
     --shadow-sm: 0 4px 4px -1px #0000000a, 0 1px 1px #00000014;
     --shadow-md: 0 8px 24px -4px #00000066, 0 1px 2px #00000033;
   }
