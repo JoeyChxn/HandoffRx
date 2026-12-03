@@ -1,5 +1,5 @@
 /**
- * Pharmacy Handoff design system.
+ * HandoffRx design system.
  * Look: linear.app. API: MUI (variant / color / size props, same component names).
  * Import tokens once at the app root: `import './design-system/theme.css'`.
  */

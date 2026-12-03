@@ -42,7 +42,7 @@ export default function Login() {
 
         <>
             <Typography variant="h1" align="center">
-              Log in to Pharmacy Handoff
+              Log in to HandoffRx
             </Typography>
             <Stack component="form" spacing={3} onSubmit={onSignIn}>
               <TextField

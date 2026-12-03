@@ -5,6 +5,7 @@ import { useAuth } from '../auth/useAuth'
 import { Avatar, Button, Icon, IconButton, Select, Typography } from '../design-system'
 import { useWorkspace } from '../workspace/useWorkspace'
 import styles from './AppShell.module.css'
+import { Logo } from './Logo'
 
 /**
  * Sidebar + inset main panel shared by every signed-in page.
@@ -52,9 +53,10 @@ export function AppShell({
             />
           </div>
         ) : (
-          <Typography variant="h3" className={styles.brand}>
-            Pharmacy Handoff
-          </Typography>
+          <div className={styles.brand}>
+            <Logo className={styles.brandLogo} />
+            <Typography variant="h3">HandoffRx</Typography>
+          </div>
         )}
 
         <nav className={styles.section}>
